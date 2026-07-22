@@ -36,6 +36,11 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **Ruby**: ruby 4.0.6 (built from source)
 - **Rust**: rustc 1.97.1 & regex 1.13.1
 
+**Note on exactness:** Everything is pinned to an exact version **except** the three installed from apt feeds below, which are pinned to the minor version and track the latest patch (the feeds don't retain older patches, so an exact pin would break on rebuild):
+- **C# / .NET**: `dotnet-sdk-10.0` from the Microsoft prod feed → latest 10.0.x
+- **PHP**: `php8.5-cli` from `ppa:ondrej/php` → latest 8.5.x
+- **Python 3**: `python3.14` from the deadsnakes PPA → latest 3.14.x
+
 # How to run
 
 The easiest way to run the benchmark is by using Docker.
