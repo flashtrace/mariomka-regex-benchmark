@@ -29,6 +29,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **Javascript**: Node 24.18.0 (LTS) and Node 26.5.0 (Current) => two result rows
 - **Julia**: Julia 1.12.6
 - **Kotlin**: kotlinc-jvm 2.4.10
+- **Nim**: Nim 2.2.10 + nim-regex 0.26.3
 
 # How to run
 

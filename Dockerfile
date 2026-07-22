@@ -166,10 +166,12 @@ RUN cd /tmp && \
     ln -s /opt/kotlinc/bin/kotlinc /usr/local/bin/kotlinc && \
     rm kotlin-compiler-2.4.10.zip
 
-## Nim
+## Nim 2.2.10 + nim-regex 0.26.3 (choosenim pinned)
+ENV CHOOSENIM_CHOOSE_VERSION=2.2.10
 RUN curl https://nim-lang.org/choosenim/init.sh -sSf | sh -s -- -y && \
     ln -s /root/.nimble/bin/nim /usr/local/bin/nim && \
-    /root/.nimble/bin/nimble install regex -y
+    ln -s /root/.nimble/bin/nimble /usr/local/bin/nimble && \
+    /root/.nimble/bin/nimble install -y regex@0.26.3
 
 ## PHP
 RUN add-apt-repository ppa:ondrej/php --yes && \
