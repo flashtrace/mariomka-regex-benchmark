@@ -227,13 +227,11 @@ RUN apt-get install -yq --no-install-recommends \
     make install && \
     rm -rf /tmp/ruby-4.0.6 /tmp/ruby-4.0.6.tar.gz
 
-## Rust
-RUN wget -q https://sh.rustup.rs -O rustup-init.sh && \
+## Rust 1.97.1 (rustup, toolchain pinned) - regex 1.13.1 from Cargo.toml
+RUN curl https://sh.rustup.rs -sSf -o rustup-init.sh && \
     chmod +x rustup-init.sh && \
-    ./rustup-init.sh -y && \
-    rm rustup-init.sh && \
-    echo 'export PATH=$HOME/.cargo/bin:$PATH' >> ~/.bashrc && \
-    ln -s /root/.cargo/bin/cargo /usr/local/bin/cargo
+    ./rustup-init.sh -y --default-toolchain 1.97.1 --profile minimal && \
+    rm rustup-init.sh
 
 ## Clean up
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*

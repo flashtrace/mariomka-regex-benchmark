@@ -34,6 +34,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **PHP**: PHP 8.5
 - **Python**: Python 3.14 | PyPy 7.3.23 (PyPy2 & PyPy3)
 - **Ruby**: ruby 4.0.6 (built from source)
+- **Rust**: rustc 1.97.1 & regex 1.13.1
 
 # How to run
 
