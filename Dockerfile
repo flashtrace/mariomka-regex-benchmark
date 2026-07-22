@@ -33,10 +33,27 @@ ENV LC_ALL=en_US.UTF-8
 # Make source-built toolchains and language tarballs reachable
 ENV PATH=/root/.cargo/bin:/opt/go/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin
 
-## C
-# PCRE is installed with PHP 8
-#RUN apt-get install -yq --no-install-recommends \
-#        libpcre2-dev
+## C - gcc 14.4.0 (source build; noble apt only ships ~14.2)
+RUN cd /tmp && \
+    wget -q https://ftp.gnu.org/gnu/gcc/gcc-14.4.0/gcc-14.4.0.tar.xz && \
+    tar -xf gcc-14.4.0.tar.xz && \
+    cd gcc-14.4.0 && \
+    ./contrib/download_prerequisites && \
+    mkdir build && cd build && \
+    ../configure --prefix=/opt/gcc-14 --enable-languages=c,c++ --disable-multilib --disable-bootstrap && \
+    make -j"$(nproc)" && \
+    make install && \
+    rm -rf /tmp/gcc-14.4.0 /tmp/gcc-14.4.0.tar.xz
+
+## C - PCRE2 10.47 (source build; noble apt only ships 10.42)
+RUN cd /tmp && \
+    wget -q https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.gz && \
+    tar -xf pcre2-10.47.tar.gz && \
+    cd pcre2-10.47 && \
+    ./configure --prefix=/opt/pcre2 && \
+    make -j"$(nproc)" && \
+    make install && \
+    rm -rf /tmp/pcre2-10.47 /tmp/pcre2-10.47.tar.gz
 
 ## Crystal
 RUN curl -sSL https://dist.crystal-lang.org/apt/setup.sh | bash && \

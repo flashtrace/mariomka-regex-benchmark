@@ -5,7 +5,7 @@ const PATTERNS_COUNT = 3;
 const RUN_TIMES = 10;
 
 const BUILDS = [
-    'C PCRE2'      => 'gcc -O3 -DNDEBUG c/benchmark.c -I/usr/local/include/ -lpcre2-8 -o c/bin/benchmark',
+    'C PCRE2'      => '/opt/gcc-14/bin/gcc -O3 -DNDEBUG c/benchmark.c -I/opt/pcre2/include -L/opt/pcre2/lib -Wl,-rpath,/opt/pcre2/lib -lpcre2-8 -o c/bin/benchmark',
     'Crystal'      => 'crystal build crystal/benchmark.cr --release -o crystal/bin/benchmark',
     'C++ STL'      => 'g++ -std=c++11 -O3 cpp/benchmark.cpp -o cpp/bin/benchmark-stl',
     'C++ Boost'    => 'g++ -std=c++11 -O3 cpp/benchmark.cpp -DUSE_BOOST -lboost_regex -o cpp/bin/benchmark-boost',

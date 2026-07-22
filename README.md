@@ -18,6 +18,8 @@ Remember your choice should not only be about performance, but each language als
 Base image: `ubuntu:24.04` (noble, amd64). Everything runs from a single Docker image
 whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each language.
 
+- **C**: gcc 14.4.0 & PCRE2 10.47 (both built from source; C is compiled with gcc 14)
+
 # How to run
 
 The easiest way to run the benchmark is by using Docker.
