@@ -66,13 +66,34 @@ RUN apt-get update && \
     ln -s /opt/crystal/bin/crystal /usr/local/bin/crystal && \
     rm crystal-1.21.0-1-linux-x86_64.tar.gz
 
-## C++
-RUN apt-get install -yq --no-install-recommends \
-        libboost-regex-dev && \
-    wget -q http://www.akenotsuki.com/misc/srell/srell-latest -O srell.zip && \
+## C++ - g++ 16.1.0 (source build; used only for the C++ benchmarks)
+RUN cd /tmp && \
+    wget -q https://ftp.gnu.org/gnu/gcc/gcc-16.1.0/gcc-16.1.0.tar.xz && \
+    tar -xf gcc-16.1.0.tar.xz && \
+    cd gcc-16.1.0 && \
+    ./contrib/download_prerequisites && \
+    mkdir build && cd build && \
+    ../configure --prefix=/opt/gcc-16 --enable-languages=c,c++ --disable-multilib --disable-bootstrap && \
+    make -j"$(nproc)" && \
+    make install && \
+    rm -rf /tmp/gcc-16.1.0 /tmp/gcc-16.1.0.tar.xz
+
+## C++ - Boost 1.91.0 (source build with g++ 16, regex library only)
+RUN cd /tmp && \
+    wget -q https://archives.boost.io/release/1.91.0/source/boost_1_91_0.tar.gz && \
+    tar -xf boost_1_91_0.tar.gz && \
+    cd boost_1_91_0 && \
+    ./bootstrap.sh --prefix=/opt/boost --with-libraries=regex && \
+    echo "using gcc : 16 : /opt/gcc-16/bin/g++ ;" > /root/user-config.jam && \
+    ./b2 -j"$(nproc)" toolset=gcc-16 install && \
+    rm -rf /tmp/boost_1_91_0 /tmp/boost_1_91_0.tar.gz
+
+## C++ - SRELL (single-header, downloaded like the original)
+RUN wget -q http://www.akenotsuki.com/misc/srell/srell-latest -O srell.zip && \
     mkdir -p /tmp/srell && \
     unzip srell.zip -d /tmp/srell && \
-    cp -p -u /tmp/srell/single-header/srell.hpp /usr/local/include
+    cp -p -u /tmp/srell/single-header/srell.hpp /usr/local/include && \
+    rm -rf /tmp/srell srell.zip
 
 ## C# Mono
 RUN apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF && \

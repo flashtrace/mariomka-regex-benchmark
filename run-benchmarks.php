@@ -7,9 +7,9 @@ const RUN_TIMES = 10;
 const BUILDS = [
     'C PCRE2'      => '/opt/gcc-14/bin/gcc -O3 -DNDEBUG c/benchmark.c -I/opt/pcre2/include -L/opt/pcre2/lib -Wl,-rpath,/opt/pcre2/lib -lpcre2-8 -o c/bin/benchmark',
     'Crystal'      => 'crystal build crystal/benchmark.cr --release -o crystal/bin/benchmark',
-    'C++ STL'      => 'g++ -std=c++11 -O3 cpp/benchmark.cpp -o cpp/bin/benchmark-stl',
-    'C++ Boost'    => 'g++ -std=c++11 -O3 cpp/benchmark.cpp -DUSE_BOOST -lboost_regex -o cpp/bin/benchmark-boost',
-    'C++ SRELL'    => 'g++ -std=c++11 -O3 cpp/benchmark.cpp -DUSE_SRELL -o cpp/bin/benchmark-srell',
+    'C++ STL'      => '/opt/gcc-16/bin/g++ -std=c++11 -O3 cpp/benchmark.cpp -Wl,-rpath,/opt/gcc-16/lib64 -o cpp/bin/benchmark-stl',
+    'C++ Boost'    => '/opt/gcc-16/bin/g++ -std=c++11 -O3 cpp/benchmark.cpp -DUSE_BOOST -I/opt/boost/include -L/opt/boost/lib -Wl,-rpath,/opt/gcc-16/lib64 -Wl,-rpath,/opt/boost/lib -lboost_regex -o cpp/bin/benchmark-boost',
+    'C++ SRELL'    => '/opt/gcc-16/bin/g++ -std=c++11 -O3 cpp/benchmark.cpp -DUSE_SRELL -Wl,-rpath,/opt/gcc-16/lib64 -o cpp/bin/benchmark-srell',
     'C# Mono'      => 'mcs csharp/Benchmark.cs -out:csharp/bin-mono/benchmark.exe -debug- -optimize',
     'C# .Net Core' => 'dotnet build csharp/benchmark.csproj -c Release',
     'D dmd'        => 'dmd -O -release -inline -of=d/bin/benchmark d/benchmark.d',
