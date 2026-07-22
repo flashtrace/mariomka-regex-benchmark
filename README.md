@@ -45,7 +45,7 @@ PHP 8.5 is reused as the benchmark orchestrator runtime.
 
 # How to run
 
-The easiest way to run the benchmark is by using Docker.
+The benchmark runs as a single Docker image. Build it, then run it with the repository mounted at `/var/regex`:
 
 ```sh
 git clone https://github.com/mariomka/regex-benchmark.git
@@ -53,6 +53,8 @@ cd regex-benchmark
 docker build -t regex-benchmark .
 docker run --rm -v $(pwd):/var/regex regex-benchmark
 ```
+
+> **Note:** the image builds GCC 14, GCC 16, PCRE2, Boost, Perl and Ruby from source, so the initial `docker build` can take a long time (potentially over an hour on a typical machine) and needs several GB of disk. Subsequent builds reuse the Docker layer cache.
 
 # Contributing
 
