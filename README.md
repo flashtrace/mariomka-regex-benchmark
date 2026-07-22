@@ -13,6 +13,11 @@ Remember your choice should not only be about performance, but each language als
 
 - [01 April 2021](./results/01_APRIL_2021.md)
 
+### Latest Versions and notes
+
+Base image: `ubuntu:24.04` (noble, amd64). Everything runs from a single Docker image
+whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each language.
+
 # How to run
 
 The easiest way to run the benchmark is by using Docker.
