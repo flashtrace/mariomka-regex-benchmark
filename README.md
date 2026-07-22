@@ -41,6 +41,8 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **PHP**: `php8.5-cli` from `ppa:ondrej/php` → latest 8.5.x
 - **Python 3**: `python3.14` from the deadsnakes PPA → latest 3.14.x
 
+PHP 8.5 is reused as the benchmark orchestrator runtime.
+
 # How to run
 
 The easiest way to run the benchmark is by using Docker.
