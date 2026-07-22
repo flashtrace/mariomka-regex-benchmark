@@ -11,7 +11,7 @@ Remember your choice should not only be about performance, but each language als
 
 ## Input text
 
-The [input text](input-text.txt) is a concatenation of [Learn X in Y minutes](https://github.com/adambard/learnxinyminutes-docs) repository.
+The [input text](benchmark/input-text.txt) is a concatenation of [Learn X in Y minutes](https://github.com/adambard/learnxinyminutes-docs) repository.
 
 > Feel free to open an issue for more/other text inputs.
 
@@ -38,7 +38,7 @@ Elapsed time includes pattern compilation, find and count occurrences.
 ### Latest Versions and notes
 
 Base image: `ubuntu:24.04` (noble, amd64). Everything runs from a single Docker image
-whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each language.
+whose entrypoint (`benchmark/run-benchmarks.php`, executed by PHP) builds and times each language.
 
 - **C**: gcc 14.4.0 & PCRE2 10.47 (both built from source; C is compiled with gcc 14)
 - **Crystal**: Crystal 1.21.0 (LLVM 22.1.0 bundled)
@@ -72,7 +72,7 @@ The benchmark runs as a single Docker image. Build it, then run it with the repo
 ```sh
 git clone https://github.com/mariomka/regex-benchmark.git
 cd regex-benchmark
-docker build -t regex-benchmark .
+docker build -t regex-benchmark benchmark
 docker run --rm -v $(pwd):/var/regex regex-benchmark
 ```
 

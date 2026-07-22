@@ -238,4 +238,4 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/regex
 
-CMD ["/usr/bin/php", "/var/regex/run-benchmarks.php"]
+CMD ["/usr/bin/php", "/var/regex/benchmark/run-benchmarks.php"]

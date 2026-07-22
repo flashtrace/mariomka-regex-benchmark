@@ -68,7 +68,7 @@ foreach (COMMANDS as $language => $command) {
     $currentResults = [];
 
     for ($i = 0; $i < RUN_TIMES; $i++) {
-        $out = shell_exec($command . ' input-text.txt');
+        $out = shell_exec($command . ' benchmark/input-text.txt');
         preg_match_all('/^\d+\.\d+/m', $out, $matches);
 
         if (sizeof($matches[0]) === 0) {
