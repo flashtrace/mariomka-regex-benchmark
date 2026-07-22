@@ -16,7 +16,7 @@ const BUILDS = [
     'C# .Net Core' => 'dotnet build src/default/csharp/benchmark.csproj -c Release',
     'D dmd'        => 'dmd -O -release -inline -of=src/default/d/bin/benchmark src/default/d/benchmark.d',
     'D ldc'        => 'ldc2 -O3 -release -of=src/default/d/bin/benchmark-ldc src/default/d/benchmark.d',
-    'Dart Native'  => 'mkdir -p /var/regex/src/default/dart/bin && dart compile exe src/default/dart/benchmark.dart -o src/default/dart/bin/benchmark',
+    'Dart Native'  => 'mkdir -p src/default/dart/bin && dart compile exe src/default/dart/benchmark.dart -o src/default/dart/bin/benchmark',
     'Go'           => 'go build -C src/default/go -ldflags "-s -w" -o bin/benchmark .',
     'Java'         => 'javac src/default/java/Benchmark.java',
     'Kotlin'       => 'kotlinc src/default/kotlin/benchmark.kt -include-runtime -d src/default/kotlin/benchmark.jar',
