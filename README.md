@@ -23,6 +23,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **C++**: g++ 16.1.0 | Boost 1.91.0 (both built from source; C++ is compiled with g++ 16)
 - **C#**: dotnet 10
 - **D**: DMD 2.112.0 | LDC 1.42.0
+- **Dart**: Dart 3.12.2
 
 # How to run
 

@@ -116,13 +116,12 @@ RUN cd /tmp && \
     ln -s /opt/ldc/bin/ldc2 /usr/local/bin/ldc2 && \
     rm ldc2-1.42.0-linux-x86_64.tar.xz
 
-## Dart
-RUN sh -c 'wget -qO- https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add -' && \
-    sh -c 'wget -qO- https://storage.googleapis.com/download.dartlang.org/linux/debian/dart_stable.list > /etc/apt/sources.list.d/dart_stable.list' && \
-    apt-get update && \
-    apt-get install -yq --no-install-recommends \
-        dart && \
-    ln -s /usr/lib/dart/bin/dart2native  /usr/local/bin/dart2native
+## Dart 3.12.2 (official archive; dart2native replaced by `dart compile exe`)
+RUN cd /tmp && \
+    wget -q https://storage.googleapis.com/dart-archive/channels/stable/release/3.12.2/sdk/dartsdk-linux-x64-release.zip -O dart-sdk.zip && \
+    unzip -q dart-sdk.zip -d /opt && \
+    ln -s /opt/dart-sdk/bin/dart /usr/local/bin/dart && \
+    rm dart-sdk.zip
 
 ## Go
 RUN add-apt-repository ppa:longsleep/golang-backports && \
