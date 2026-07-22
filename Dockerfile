@@ -150,11 +150,13 @@ RUN cd /tmp && \
     ln -s /opt/node24/bin/node /usr/local/bin/node && \
     rm -rf node-v24.18.0-linux-x64.tar.xz node-v26.5.0-linux-x64.tar.xz
 
-## Julia
-RUN wget -q https://julialang-s3.julialang.org/bin/linux/x64/1.6/julia-1.6.0-linux-x86_64.tar.gz -O julia-1.6.0-linux-x86_64.tar.gz && \
-    tar -x -C /opt -f julia-1.6.0-linux-x86_64.tar.gz && \
-    mv /opt/julia-1.6.0 /opt/julia && \
-    ln -s /opt/julia/bin/julia /usr/local/bin/julia
+## Julia 1.12.6 (official tarball)
+RUN cd /tmp && \
+    wget -q https://julialang-s3.julialang.org/bin/linux/x64/1.12/julia-1.12.6-linux-x86_64.tar.gz && \
+    tar -x -C /opt -f julia-1.12.6-linux-x86_64.tar.gz && \
+    mv /opt/julia-1.12.6 /opt/julia && \
+    ln -s /opt/julia/bin/julia /usr/local/bin/julia && \
+    rm julia-1.12.6-linux-x86_64.tar.gz
 
 ## Kotlin
 RUN wget -q https://github.com/JetBrains/kotlin/releases/download/v1.4.32/kotlin-compiler-1.4.32.zip -O kotlin-compiler-1.4.32.zip && \
