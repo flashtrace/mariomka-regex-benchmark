@@ -173,10 +173,6 @@ RUN curl https://nim-lang.org/choosenim/init.sh -sSf | sh -s -- -y && \
     ln -s /root/.nimble/bin/nimble /usr/local/bin/nimble && \
     /root/.nimble/bin/nimble install -y regex@0.26.3
 
-
-## Python 2
-RUN apt-get install -yq --no-install-recommends \
-        python2.7
 ## Perl 5.44.0 (source build; noble apt only ships 5.38)
 RUN cd /tmp && \
     wget -q https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz && \
