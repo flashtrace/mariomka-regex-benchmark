@@ -1,5 +1,8 @@
 <?php
 
+// All paths below are relative to the repository root.
+chdir(dirname(__DIR__));
+
 const PATTERNS_COUNT = 3;
 
 const RUN_TIMES = 10;
