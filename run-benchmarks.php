@@ -10,7 +10,6 @@ const BUILDS = [
     'C++ STL'      => '/opt/gcc-16/bin/g++ -std=c++11 -O3 cpp/benchmark.cpp -Wl,-rpath,/opt/gcc-16/lib64 -o cpp/bin/benchmark-stl',
     'C++ Boost'    => '/opt/gcc-16/bin/g++ -std=c++11 -O3 cpp/benchmark.cpp -DUSE_BOOST -I/opt/boost/include -L/opt/boost/lib -Wl,-rpath,/opt/gcc-16/lib64 -Wl,-rpath,/opt/boost/lib -lboost_regex -o cpp/bin/benchmark-boost',
     'C++ SRELL'    => '/opt/gcc-16/bin/g++ -std=c++11 -O3 cpp/benchmark.cpp -DUSE_SRELL -Wl,-rpath,/opt/gcc-16/lib64 -o cpp/bin/benchmark-srell',
-    'C# Mono'      => 'mcs csharp/Benchmark.cs -out:csharp/bin-mono/benchmark.exe -debug- -optimize',
     'C# .Net Core' => 'dotnet build csharp/benchmark.csproj -c Release',
     'D dmd'        => 'dmd -O -release -inline -of=d/bin/benchmark d/benchmark.d',
     'D ldc'        => 'ldc2 -O3 -release -of=d/bin/benchmark-ldc d/benchmark.d',
