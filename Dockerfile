@@ -183,6 +183,15 @@ RUN add-apt-repository ppa:ondrej/php --yes && \
 ## Python 2
 RUN apt-get install -yq --no-install-recommends \
         python2.7
+## Perl 5.44.0 (source build; noble apt only ships 5.38)
+RUN cd /tmp && \
+    wget -q https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz && \
+    tar -xf perl-5.44.0.tar.gz && \
+    cd perl-5.44.0 && \
+    ./Configure -des -Dprefix=/usr/local && \
+    make -j"$(nproc)" && \
+    make install && \
+    rm -rf /tmp/perl-5.44.0 /tmp/perl-5.44.0.tar.gz
 
 ## Python 3
 RUN apt-get install -yq --no-install-recommends \

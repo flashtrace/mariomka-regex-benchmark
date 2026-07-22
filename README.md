@@ -30,6 +30,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **Julia**: Julia 1.12.6
 - **Kotlin**: kotlinc-jvm 2.4.10
 - **Nim**: Nim 2.2.10 + nim-regex 0.26.3
+- **Perl**: perl 5.44.0 (built from source)
 
 # How to run
 
