@@ -1,0 +1,539 @@
+# =============================================================================
+# Multi-image regex benchmark (second, independent approach).
+#
+# One service per language, each on an OFFICIAL image at an EXACT version tag,
+# GLIBC/Debian(or Ubuntu)-based - NEVER Alpine/musl, so libc is identical across
+# every language and the numbers stay fair.
+#
+# Every service:
+#   - mounts the repo read-only at /repo (source + input-text.txt)
+#   - mounts ./results (writable) at /results
+#   - builds the benchmark inside the container, then runs it 10 times,
+#     appending each run's "<ms> - <count>" lines to /results/<key>.txt
+#   - writes build artifacts to /work or /tmp so the mounted source stays RO
+#
+# The services are CHAINED with `depends_on: service_completed_successfully`
+# so they run ONE AT A TIME (parallel execution would skew timings). The final
+# `aggregate` service reads every results file and prints the sorted table.
+#
+# Run:   docker compose -f benchmark/from-images/docker-compose.yml up --build
+# =============================================================================
+
+# Shared mounts: repo root read-only at /repo (sources live in /repo/src/default,
+# the input text in /repo/benchmark), results writable.
+x-mounts: &mounts
+  - ../../:/repo:ro
+  - ./results:/results
+
+services:
+
+  # --------------------------------------------------------------------- C ---
+  # gcc 14.4.0 + PCRE2 10.47 (PCRE2 built from source in ./c/Dockerfile).
+  c:
+    build: ./c
+    image: regexbench-c
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        gcc -O3 -DNDEBUG /repo/src/default/c/benchmark.c \
+            -I/usr/local/include -L/usr/local/lib -lpcre2-8 -o /work/benchmark
+        : > /results/c-pcre2.txt
+        for i in $(seq 1 10); do
+          LD_LIBRARY_PATH=/usr/local/lib /work/benchmark /repo/benchmark/input-text.txt >> /results/c-pcre2.txt
+        done
+
+  # ------------------------------------------------------------------- C++ ---
+  # g++ 16.1.0. Three rows share one image (STL / Boost 1.91.0 / SRELL).
+  cpp-stl:
+    build: ./cpp
+    image: regexbench-cpp
+    depends_on:
+      c:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        g++ -std=c++11 -O3 /repo/src/default/cpp/benchmark.cpp -o /work/benchmark-stl
+        : > /results/cpp-stl.txt
+        for i in $(seq 1 10); do
+          /work/benchmark-stl /repo/benchmark/input-text.txt >> /results/cpp-stl.txt
+        done
+
+  cpp-boost:
+    image: regexbench-cpp   # reuse the image built by cpp-stl
+    depends_on:
+      cpp-stl:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        g++ -std=c++11 -O3 /repo/src/default/cpp/benchmark.cpp -DUSE_BOOST \
+            -I/usr/local/include -L/usr/local/lib -lboost_regex -o /work/benchmark-boost
+        : > /results/cpp-boost.txt
+        for i in $(seq 1 10); do
+          LD_LIBRARY_PATH=/usr/local/lib /work/benchmark-boost /repo/benchmark/input-text.txt >> /results/cpp-boost.txt
+        done
+
+  cpp-srell:
+    image: regexbench-cpp   # reuse the image built by cpp-stl
+    depends_on:
+      cpp-boost:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        g++ -std=c++11 -O3 /repo/src/default/cpp/benchmark.cpp -DUSE_SRELL -o /work/benchmark-srell
+        : > /results/cpp-srell.txt
+        for i in $(seq 1 10); do
+          /work/benchmark-srell /repo/benchmark/input-text.txt >> /results/cpp-srell.txt
+        done
+
+  # --------------------------------------------------------------- Crystal ---
+  # No official library image; crystallang/crystal is the upstream community
+  # image (Ubuntu/glibc based).
+  crystal:
+    image: crystallang/crystal:1.21.0
+    depends_on:
+      cpp-srell:
+        condition: service_completed_successfully
+    volumes: *mounts
+    environment:
+      CRYSTAL_CACHE_DIR: /tmp/crystal-cache
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        crystal build /repo/src/default/crystal/benchmark.cr --release -o /work/benchmark
+        : > /results/crystal.txt
+        for i in $(seq 1 10); do
+          /work/benchmark /repo/benchmark/input-text.txt >> /results/crystal.txt
+        done
+
+  # -------------------------------------------------------------------- C# ---
+  # .NET SDK 10 (Mono deliberately dropped - it is deprecated).
+  csharp:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    depends_on:
+      crystal:
+        condition: service_completed_successfully
+    volumes: *mounts
+    environment:
+      DOTNET_CLI_HOME: /tmp
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      NUGET_PACKAGES: /tmp/nuget
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cp -r /repo/src/default/csharp /work/csharp
+        dotnet build /work/csharp/benchmark.csproj -c Release -o /work/csharp/out >/dev/null
+        : > /results/csharp.txt
+        for i in $(seq 1 10); do
+          dotnet /work/csharp/out/benchmark.dll /repo/benchmark/input-text.txt >> /results/csharp.txt
+        done
+
+  # --------------------------------------------------------------------- D ---
+  # DMD 2.112.0 and LDC 1.42.0 (both installed in ./d/Dockerfile, activated
+  # per-service via their dlang `activate` scripts).
+  d-dmd:
+    build: ./d
+    image: regexbench-d
+    depends_on:
+      csharp:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        source /root/dlang/dmd-2.112.0/activate
+        dmd -O -release -inline -of=/work/benchmark /repo/src/default/d/benchmark.d
+        : > /results/d-dmd.txt
+        for i in $(seq 1 10); do
+          /work/benchmark /repo/benchmark/input-text.txt >> /results/d-dmd.txt
+        done
+
+  d-ldc:
+    image: regexbench-d   # reuse the image built by d-dmd
+    depends_on:
+      d-dmd:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        source /root/dlang/ldc-1.42.0/activate
+        ldc2 -O3 -release -of=/work/benchmark-ldc /repo/src/default/d/benchmark.d
+        : > /results/d-ldc.txt
+        for i in $(seq 1 10); do
+          /work/benchmark-ldc /repo/benchmark/input-text.txt >> /results/d-ldc.txt
+        done
+
+  # ------------------------------------------------------------------ Dart ---
+  # Native AOT via `dart compile exe` (dart2native was removed).
+  dart:
+    image: dart:3.12.2
+    depends_on:
+      d-ldc:
+        condition: service_completed_successfully
+    volumes: *mounts
+    environment:
+      PUB_CACHE: /tmp/pub
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        dart compile exe /repo/src/default/dart/benchmark.dart -o /work/benchmark
+        : > /results/dart.txt
+        for i in $(seq 1 10); do
+          /work/benchmark /repo/benchmark/input-text.txt >> /results/dart.txt
+        done
+
+  # -------------------------------------------------------------------- Go ---
+  go:
+    image: golang:1.26.5
+    depends_on:
+      dart:
+        condition: service_completed_successfully
+    volumes: *mounts
+    environment:
+      GOCACHE: /tmp/gocache
+      GOPATH: /tmp/gopath
+      GOFLAGS: -mod=mod
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /repo/src/default/go
+        go build -ldflags "-s -w" -o /work/benchmark .
+        : > /results/go.txt
+        for i in $(seq 1 10); do
+          /work/benchmark /repo/benchmark/input-text.txt >> /results/go.txt
+        done
+
+  # ------------------------------------------------------------------ Java ---
+  # OpenJDK 26 via Eclipse Temurin. Same EpsilonGC flags as the monolith.
+  java:
+    image: eclipse-temurin:26
+    depends_on:
+      go:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work/java
+        javac -d /work/java /repo/src/default/java/Benchmark.java
+        : > /results/java.txt
+        for i in $(seq 1 10); do
+          java -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC \
+               -classpath /work/java Benchmark /repo/benchmark/input-text.txt >> /results/java.txt
+        done
+
+  # ------------------------------------------------------ JavaScript (Node) ---
+  # Two rows: Node 24 LTS and Node 26 Current. No build step.
+  javascript-node24:
+    image: node:24.18.0-bookworm
+    depends_on:
+      java:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/javascript-node24.txt
+        for i in $(seq 1 10); do
+          node /repo/src/default/javascript/benchmark.js /repo/benchmark/input-text.txt >> /results/javascript-node24.txt
+        done
+
+  javascript-node26:
+    image: node:26.5.0-bookworm
+    depends_on:
+      javascript-node24:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/javascript-node26.txt
+        for i in $(seq 1 10); do
+          node /repo/src/default/javascript/benchmark.js /repo/benchmark/input-text.txt >> /results/javascript-node26.txt
+        done
+
+  # ----------------------------------------------------------------- Julia ---
+  julia:
+    image: julia:1.12.6
+    depends_on:
+      javascript-node26:
+        condition: service_completed_successfully
+    volumes: *mounts
+    environment:
+      JULIA_DEPOT_PATH: /tmp/julia
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/julia.txt
+        for i in $(seq 1 10); do
+          julia /repo/src/default/julia/benchmark.jl /repo/benchmark/input-text.txt >> /results/julia.txt
+        done
+
+  # ---------------------------------------------------------------- Kotlin ---
+  # Kotlin 2.4.10 on OpenJDK 26 (./kotlin/Dockerfile).
+  kotlin:
+    build: ./kotlin
+    image: regexbench-kotlin
+    depends_on:
+      julia:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        kotlinc /repo/src/default/kotlin/benchmark.kt -include-runtime -d /work/benchmark.jar
+        : > /results/kotlin.txt
+        for i in $(seq 1 10); do
+          kotlin /work/benchmark.jar /repo/benchmark/input-text.txt >> /results/kotlin.txt
+        done
+
+  # ------------------------------------------------------------------- Nim ---
+  # Nim 2.2.10; two rows: stdlib `re` and the `regex` 0.26.3 package
+  # (./nim/Dockerfile). One image serves both.
+  nim:
+    build: ./nim
+    image: regexbench-nim
+    depends_on:
+      kotlin:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        nim c -d:release --opt:speed --verbosity:0 --nimcache:/tmp/nimcache \
+            -o:/work/benchmark /repo/src/default/nim/benchmark.nim
+        : > /results/nim.txt
+        for i in $(seq 1 10); do
+          /work/benchmark /repo/benchmark/input-text.txt >> /results/nim.txt
+        done
+
+  nim-regex:
+    image: regexbench-nim   # reuse the image built by nim
+    depends_on:
+      nim:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cd /work
+        nim c -d:release --opt:speed --verbosity:0 --nimcache:/tmp/nimcache-regex \
+            -o:/work/benchmark_regex /repo/src/default/nim/benchmark_regex.nim
+        : > /results/nim-regex.txt
+        for i in $(seq 1 10); do
+          /work/benchmark_regex /repo/benchmark/input-text.txt >> /results/nim-regex.txt
+        done
+
+  # ------------------------------------------------------------------ Perl ---
+  perl:
+    image: perl:5.44.0
+    depends_on:
+      nim-regex:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/perl.txt
+        for i in $(seq 1 10); do
+          perl /repo/src/default/perl/benchmark.pl /repo/benchmark/input-text.txt >> /results/perl.txt
+        done
+
+  # ------------------------------------------------------------------- PHP ---
+  # PHP 8.5 (regex via the engine's bundled PCRE2).
+  php:
+    image: php:8.5-cli
+    depends_on:
+      perl:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/php.txt
+        for i in $(seq 1 10); do
+          php /repo/src/default/php/benchmark.php /repo/benchmark/input-text.txt >> /results/php.txt
+        done
+
+  # ---------------------------------------------------------------- Python ---
+  # CPython 3.14 (Python 2 dropped). PyPy 2 and 3 are separate rows.
+  python:
+    image: python:3.14
+    depends_on:
+      php:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/python.txt
+        for i in $(seq 1 10); do
+          python3 /repo/src/default/python/benchmark.py /repo/benchmark/input-text.txt >> /results/python.txt
+        done
+
+  pypy2:
+    image: pypy:2
+    depends_on:
+      python:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/pypy2.txt
+        for i in $(seq 1 10); do
+          pypy /repo/src/default/python/benchmark.py /repo/benchmark/input-text.txt >> /results/pypy2.txt
+        done
+
+  pypy3:
+    image: pypy:3
+    depends_on:
+      pypy2:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/pypy3.txt
+        for i in $(seq 1 10); do
+          pypy3 /repo/src/default/python/benchmark.py /repo/benchmark/input-text.txt >> /results/pypy3.txt
+        done
+
+  # ------------------------------------------------------------------ Ruby ---
+  ruby:
+    image: ruby:4.0
+    depends_on:
+      pypy3:
+        condition: service_completed_successfully
+    volumes: *mounts
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        : > /results/ruby.txt
+        for i in $(seq 1 10); do
+          ruby /repo/src/default/ruby/benchmark.rb /repo/benchmark/input-text.txt >> /results/ruby.txt
+        done
+
+  # ------------------------------------------------------------------ Rust ---
+  # Rust 1.97.1; regex 1.13.1 comes from the shared rust/Cargo.toml.
+  rust:
+    image: rust:1.97.1
+    depends_on:
+      ruby:
+        condition: service_completed_successfully
+    volumes: *mounts
+    environment:
+      CARGO_HOME: /tmp/cargo
+    command:
+      - bash
+      - -euo
+      - pipefail
+      - -c
+      - |
+        mkdir -p /work && cp -r /repo/src/default/rust /work/rust
+        cargo build --quiet --release \
+            --manifest-path=/work/rust/Cargo.toml --target-dir=/tmp/target
+        : > /results/rust.txt
+        for i in $(seq 1 10); do
+          /tmp/target/release/benchmark /repo/benchmark/input-text.txt >> /results/rust.txt
+        done
+
+  # ------------------------------------------------------------- aggregate ---
+  # Reads every /results/*.txt and prints the final sorted Markdown table.
+  # Runs last (after rust completes).
+  aggregate:
+    image: php:8.5-cli
+    depends_on:
+      rust:
+        condition: service_completed_successfully
+    volumes:
+      - ./results:/results:ro
+      - ./aggregate.php:/aggregate.php:ro
+    command: ["php", "/aggregate.php"]

@@ -78,6 +78,17 @@ docker run --rm -v $(pwd):/var/regex regex-benchmark
 
 > **Note:** the image builds GCC 14, GCC 16, PCRE2, Boost, Perl and Ruby from source, so the initial `docker build` can take a long time (potentially over an hour on a typical machine) and needs several GB of disk. Subsequent builds reuse the Docker layer cache.
 
+## Alternative: one image per language
+
+[`benchmark/from-images`](benchmark/from-images/) is a second, independent way to run the same benchmark: one official Docker image per language, pinned to an exact version tag, chained with docker-compose so the languages run one at a time.
+
+```sh
+docker compose -f benchmark/from-images/docker-compose.yml up --build
+```
+
+See its [README](benchmark/from-images/README.md) for the per-language tags and the
+fairness caveats when comparing its table to the single-image one.
+
 # Contributing
 
 All contributions are welcome, from tiny optimizations to new implementations.
