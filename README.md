@@ -26,6 +26,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **Dart**: Dart 3.12.2
 - **Go**: go 1.26.5
 - **Java**: Eclipse Temurin OpenJDK 26.0.1+8
+- **Javascript**: Node 24.18.0 (LTS) and Node 26.5.0 (Current) => two result rows
 
 # How to run
 

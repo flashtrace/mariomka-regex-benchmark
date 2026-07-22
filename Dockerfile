@@ -139,10 +139,16 @@ RUN cd /tmp && \
     rm openjdk26.tar.gz
 ENV JAVA_HOME=/opt/jdk
 
-## Javascript - Node
-RUN curl -sL https://deb.nodesource.com/setup_15.x | bash - && \
-    apt-get install -yq --no-install-recommends \
-        nodejs
+## Javascript - Node 24.18.0 (LTS) and Node 26.5.0 (Current), official tarballs
+RUN cd /tmp && \
+    wget -q https://nodejs.org/dist/v24.18.0/node-v24.18.0-linux-x64.tar.xz && \
+    tar -xf node-v24.18.0-linux-x64.tar.xz && \
+    mv node-v24.18.0-linux-x64 /opt/node24 && \
+    wget -q https://nodejs.org/dist/v26.5.0/node-v26.5.0-linux-x64.tar.xz && \
+    tar -xf node-v26.5.0-linux-x64.tar.xz && \
+    mv node-v26.5.0-linux-x64 /opt/node26 && \
+    ln -s /opt/node24/bin/node /usr/local/bin/node && \
+    rm -rf node-v24.18.0-linux-x64.tar.xz node-v26.5.0-linux-x64.tar.xz
 
 ## Julia
 RUN wget -q https://julialang-s3.julialang.org/bin/linux/x64/1.6/julia-1.6.0-linux-x86_64.tar.gz -O julia-1.6.0-linux-x86_64.tar.gz && \
