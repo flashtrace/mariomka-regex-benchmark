@@ -129,10 +129,15 @@ RUN cd /tmp && \
     tar -x -C /opt -f go1.26.5.linux-amd64.tar.gz && \
     rm go1.26.5.linux-amd64.tar.gz
 
-## Java - Open
-RUN apt-get install -yq --no-install-recommends \
-        openjdk-11-jre \
-        openjdk-11-jdk
+## Java - OpenJDK 26.0.1+8 (Eclipse Temurin; pinned GA release)
+RUN cd /tmp && \
+    wget -q "https://github.com/adoptium/temurin26-binaries/releases/download/jdk-26.0.1%2B8/OpenJDK26U-jdk_x64_linux_hotspot_26.0.1_8.tar.gz" -O openjdk26.tar.gz && \
+    mkdir -p /opt/jdk && \
+    tar -x -C /opt/jdk --strip-components=1 -f openjdk26.tar.gz && \
+    ln -s /opt/jdk/bin/java /usr/local/bin/java && \
+    ln -s /opt/jdk/bin/javac /usr/local/bin/javac && \
+    rm openjdk26.tar.gz
+ENV JAVA_HOME=/opt/jdk
 
 ## Javascript - Node
 RUN curl -sL https://deb.nodesource.com/setup_15.x | bash - && \
