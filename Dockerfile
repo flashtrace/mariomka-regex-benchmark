@@ -173,12 +173,6 @@ RUN curl https://nim-lang.org/choosenim/init.sh -sSf | sh -s -- -y && \
     ln -s /root/.nimble/bin/nimble /usr/local/bin/nimble && \
     /root/.nimble/bin/nimble install -y regex@0.26.3
 
-## PHP
-RUN add-apt-repository ppa:ondrej/php --yes && \
-        apt-get update && \
-        apt-get install -yq --no-install-recommends \
-            libpcre2-dev \
-            php8.0-cli
 
 ## Python 2
 RUN apt-get install -yq --no-install-recommends \
@@ -193,6 +187,11 @@ RUN cd /tmp && \
     make install && \
     rm -rf /tmp/perl-5.44.0 /tmp/perl-5.44.0.tar.gz
 
+## PHP 8.5 (ppa:ondrej/php) - also the orchestrator runtime
+RUN add-apt-repository -y ppa:ondrej/php && \
+    apt-get update && \
+    apt-get install -yq --no-install-recommends \
+        php8.5-cli
 ## Python 3
 RUN apt-get install -yq --no-install-recommends \
         python3.6
