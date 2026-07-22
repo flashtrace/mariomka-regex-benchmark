@@ -103,13 +103,18 @@ RUN wget -q https://packages.microsoft.com/config/ubuntu/24.04/packages-microsof
     apt-get install -yq --no-install-recommends \
         dotnet-sdk-10.0
 
-## D - DMD
-RUN wget -q http://downloads.dlang.org/releases/2.x/2.089.0/dmd_2.089.0-0_amd64.deb -O dmd_2.089.0-0_amd64.deb && \
-    dpkg -i --ignore-depends=libcurl3 dmd_2.089.0-0_amd64.deb
+## D - DMD 2.112.0
+RUN wget -q https://downloads.dlang.org/releases/2.x/2.112.0/dmd_2.112.0-0_amd64.deb -O dmd_2.112.0-0_amd64.deb && \
+    apt-get install -yq --no-install-recommends ./dmd_2.112.0-0_amd64.deb && \
+    rm dmd_2.112.0-0_amd64.deb
 
-## D - LDC
-RUN apt-get install -yq --no-install-recommends \
-        ldc
+## D - LDC 1.42.0 (github release tarball)
+RUN cd /tmp && \
+    wget -q https://github.com/ldc-developers/ldc/releases/download/v1.42.0/ldc2-1.42.0-linux-x86_64.tar.xz && \
+    tar -x -C /opt -f ldc2-1.42.0-linux-x86_64.tar.xz && \
+    mv /opt/ldc2-1.42.0-linux-x86_64 /opt/ldc && \
+    ln -s /opt/ldc/bin/ldc2 /usr/local/bin/ldc2 && \
+    rm ldc2-1.42.0-linux-x86_64.tar.xz
 
 ## Dart
 RUN sh -c 'wget -qO- https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add -' && \
