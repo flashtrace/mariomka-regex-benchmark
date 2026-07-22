@@ -24,6 +24,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **C#**: dotnet 10
 - **D**: DMD 2.112.0 | LDC 1.42.0
 - **Dart**: Dart 3.12.2
+- **Go**: go 1.26.5
 
 # How to run
 

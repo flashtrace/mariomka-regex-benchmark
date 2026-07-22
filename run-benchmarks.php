@@ -14,7 +14,7 @@ const BUILDS = [
     'D dmd'        => 'dmd -O -release -inline -of=d/bin/benchmark d/benchmark.d',
     'D ldc'        => 'ldc2 -O3 -release -of=d/bin/benchmark-ldc d/benchmark.d',
     'Dart Native'  => 'mkdir -p /var/regex/dart/bin && dart compile exe dart/benchmark.dart -o dart/bin/benchmark',
-    'Go'           => 'go env -w GO111MODULE=auto && go build -ldflags "-s -w" -o go/bin/benchmark ./go',
+    'Go'           => 'go build -C go -ldflags "-s -w" -o bin/benchmark .',
     'Java'         => 'javac java/Benchmark.java',
     'Kotlin'       => 'kotlinc kotlin/benchmark.kt -include-runtime -d kotlin/benchmark.jar',
     'Nim'          => 'nim c -d:release --opt:speed --verbosity:0 -o:nim/bin/benchmark nim/benchmark.nim',

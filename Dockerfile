@@ -123,11 +123,11 @@ RUN cd /tmp && \
     ln -s /opt/dart-sdk/bin/dart /usr/local/bin/dart && \
     rm dart-sdk.zip
 
-## Go
-RUN add-apt-repository ppa:longsleep/golang-backports && \
-    apt-get update && \
-    apt-get install -yq --no-install-recommends \
-        golang-go
+## Go 1.26.5 (official tarball)
+RUN cd /tmp && \
+    wget -q https://go.dev/dl/go1.26.5.linux-amd64.tar.gz && \
+    tar -x -C /opt -f go1.26.5.linux-amd64.tar.gz && \
+    rm go1.26.5.linux-amd64.tar.gz
 
 ## Java - Open
 RUN apt-get install -yq --no-install-recommends \
