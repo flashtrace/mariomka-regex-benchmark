@@ -9,6 +9,28 @@ Measures how long it takes to find and count non-overlapping occurrences with **
 We hope this benchmark can be helpful.
 Remember your choice should not only be about performance, but each language also has its engine and offers different features (like UTF support, backreferences, capturing groups ...).
 
+## Input text
+
+The [input text](input-text.txt) is a concatenation of [Learn X in Y minutes](https://github.com/adambard/learnxinyminutes-docs) repository.
+
+> Feel free to open an issue for more/other text inputs.
+
+## Regex patterns
+
+- Email: ``[\w\.+-]+@[\w\.-]+\.[\w\.-]+``
+- URI: ``[\w]+://[^/\s?#]+[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?``
+- IPv4: ``(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])``
+
+The above regex patterns aren't the best nor the optimal. The focus is the benchmark, not the matching.
+
+The patterns are applied to the whole file.
+
+## Measure
+
+Measuring is done inside the programs to avoid including startup, reading and writing times on results.
+
+Elapsed time includes pattern compilation, find and count occurrences.
+
 ## Results
 
 - [01 April 2021](./results/01_APRIL_2021.md)
