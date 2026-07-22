@@ -188,23 +188,32 @@ RUN add-apt-repository -y ppa:ondrej/php && \
     apt-get update && \
     apt-get install -yq --no-install-recommends \
         php8.5-cli
+
 ## Python 3
 RUN apt-get install -yq --no-install-recommends \
         python3.6
 
-## Pyhton2 - PyPy2
-RUN wget -q https://downloads.python.org/pypy/pypy2.7-v7.3.3-linux64.tar.bz2 -O pypy2.7-v7.3.3-linux64.tar.bz2 && \
-    tar -x -C /opt -f pypy2.7-v7.3.3-linux64.tar.bz2 && \
-    mv /opt/pypy2.7-v7.3.3-linux64 /opt/pypy2 && \
-    ln -s /opt/pypy2/bin/pypy /usr/local/bin/pypy2 && \
-    rm pypy2.7-v7.3.3-linux64.tar.bz2
+## Python 3.14 (deadsnakes PPA; noble apt only ships 3.12)
+RUN add-apt-repository -y ppa:deadsnakes/ppa && \
+    apt-get update && \
+    apt-get install -yq --no-install-recommends \
+        python3.14
 
-## Pyhton3 - PyPy3
-RUN wget -q https://downloads.python.org/pypy/pypy3.6-v7.3.3-linux64.tar.bz2 -O pypy3.6-v7.3.3-linux64.tar.bz2 && \
-    tar -x -C /opt -f pypy3.6-v7.3.3-linux64.tar.bz2 && \
-    mv /opt/pypy3.6-v7.3.3-linux64 /opt/pypy3 && \
+## Python - PyPy2 (PyPy 7.3.23, official tarball)
+RUN cd /tmp && \
+    wget -q https://downloads.python.org/pypy/pypy2.7-v7.3.23-linux64.tar.bz2 && \
+    tar -x -C /opt -f pypy2.7-v7.3.23-linux64.tar.bz2 && \
+    mv /opt/pypy2.7-v7.3.23-linux64 /opt/pypy2 && \
+    ln -s /opt/pypy2/bin/pypy /usr/local/bin/pypy2 && \
+    rm pypy2.7-v7.3.23-linux64.tar.bz2
+
+## Python - PyPy3 (PyPy 7.3.23, official tarball)
+RUN cd /tmp && \
+    wget -q https://downloads.python.org/pypy/pypy3.11-v7.3.23-linux64.tar.bz2 && \
+    tar -x -C /opt -f pypy3.11-v7.3.23-linux64.tar.bz2 && \
+    mv /opt/pypy3.11-v7.3.23-linux64 /opt/pypy3 && \
     ln -s /opt/pypy3/bin/pypy3 /usr/local/bin/pypy3 && \
-    rm pypy3.6-v7.3.3-linux64.tar.bz2
+    rm pypy3.11-v7.3.23-linux64.tar.bz2
 
 ## Ruby
 RUN apt-get install -yq --no-install-recommends \
