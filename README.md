@@ -19,6 +19,7 @@ Base image: `ubuntu:24.04` (noble, amd64). Everything runs from a single Docker 
 whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each language.
 
 - **C**: gcc 14.4.0 & PCRE2 10.47 (both built from source; C is compiled with gcc 14)
+- **Crystal**: Crystal 1.21.0 (LLVM 22.1.0 bundled)
 
 # How to run
 

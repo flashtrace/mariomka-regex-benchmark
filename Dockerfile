@@ -55,10 +55,16 @@ RUN cd /tmp && \
     make install && \
     rm -rf /tmp/pcre2-10.47 /tmp/pcre2-10.47.tar.gz
 
-## Crystal
-RUN curl -sSL https://dist.crystal-lang.org/apt/setup.sh | bash && \
+## Crystal 1.21.0 (LLVM 22.1.0 bundled) - official tarball
+RUN apt-get update && \
     apt-get install -yq --no-install-recommends \
-        crystal
+        libgc-dev libevent-dev libssl-dev libyaml-dev libgmp-dev libpcre2-dev pkg-config && \
+    cd /tmp && \
+    wget -q https://github.com/crystal-lang/crystal/releases/download/1.21.0/crystal-1.21.0-1-linux-x86_64.tar.gz && \
+    tar -x -C /opt -f crystal-1.21.0-1-linux-x86_64.tar.gz && \
+    mv /opt/crystal-1.21.0-1 /opt/crystal && \
+    ln -s /opt/crystal/bin/crystal /usr/local/bin/crystal && \
+    rm crystal-1.21.0-1-linux-x86_64.tar.gz
 
 ## C++
 RUN apt-get install -yq --no-install-recommends \
