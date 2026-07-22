@@ -33,6 +33,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **Perl**: perl 5.44.0 (built from source)
 - **PHP**: PHP 8.5
 - **Python**: Python 3.14 | PyPy 7.3.23 (PyPy2 & PyPy3)
+- **Ruby**: ruby 4.0.6 (built from source)
 
 # How to run
 

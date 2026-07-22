@@ -215,9 +215,17 @@ RUN cd /tmp && \
     ln -s /opt/pypy3/bin/pypy3 /usr/local/bin/pypy3 && \
     rm pypy3.11-v7.3.23-linux64.tar.bz2
 
-## Ruby
+## Ruby 4.0.6 (source build; noble apt only ships 3.2)
 RUN apt-get install -yq --no-install-recommends \
-        ruby-full
+        libssl-dev libyaml-dev libffi-dev && \
+    cd /tmp && \
+    wget -q https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.6.tar.gz && \
+    tar -xf ruby-4.0.6.tar.gz && \
+    cd ruby-4.0.6 && \
+    ./configure --prefix=/usr/local --disable-install-doc && \
+    make -j"$(nproc)" && \
+    make install && \
+    rm -rf /tmp/ruby-4.0.6 /tmp/ruby-4.0.6.tar.gz
 
 ## Rust
 RUN wget -q https://sh.rustup.rs -O rustup-init.sh && \
