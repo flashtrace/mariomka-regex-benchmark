@@ -3,7 +3,8 @@
 ## How to build (native)
 
 ```sh
-dart2native dart/benchmark.dart -o dart/bin/benchmark
+mkdir -p bin
+dart compile exe benchmark.dart -o bin/benchmark
 ```
 
 ## How to run
