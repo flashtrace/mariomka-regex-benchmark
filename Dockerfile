@@ -9,21 +9,29 @@ RUN apt-get update && \
         build-essential \
         ca-certificates \
         curl \
+        flex \
         gnupg2 \
+        libpcre3 \
         locales \
         software-properties-common \
         tzdata \
         unzip \
         wget \
-        git
+        xz-utils \
+        zlib1g-dev \
+        git && \
+    add-apt-repository -y universe
 
 # Set the locale and timezone
 RUN locale-gen en_US.UTF-8 && \
     ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime && \
     dpkg-reconfigure --frontend noninteractive tzdata
-ENV LANG en_US.UTF-8
-ENV LANGUAGE en_US:en
-ENV LC_ALL en_US.UTF-8
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
+
+# Make source-built toolchains and language tarballs reachable
+ENV PATH=/root/.cargo/bin:/opt/go/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin
 
 ## C
 # PCRE is installed with PHP 8
