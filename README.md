@@ -1,6 +1,6 @@
 # Languages Regex Benchmark
 
-It's just a simple regex benchmark for different programming languages.
+_It's just a simple regex benchmark for different programming languages._
 
 Measures how long it takes to find and count non-overlapping occurrences with **default settings**.
 
