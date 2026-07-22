@@ -28,6 +28,7 @@ whose entrypoint (`run-benchmarks.php`, executed by PHP) builds and times each l
 - **Java**: Eclipse Temurin OpenJDK 26.0.1+8
 - **Javascript**: Node 24.18.0 (LTS) and Node 26.5.0 (Current) => two result rows
 - **Julia**: Julia 1.12.6
+- **Kotlin**: kotlinc-jvm 2.4.10
 
 # How to run
 

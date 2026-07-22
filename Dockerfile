@@ -158,12 +158,13 @@ RUN cd /tmp && \
     ln -s /opt/julia/bin/julia /usr/local/bin/julia && \
     rm julia-1.12.6-linux-x86_64.tar.gz
 
-## Kotlin
-RUN wget -q https://github.com/JetBrains/kotlin/releases/download/v1.4.32/kotlin-compiler-1.4.32.zip -O kotlin-compiler-1.4.32.zip && \
-    unzip kotlin-compiler-1.4.32.zip -d /opt/ && \
-    echo 'export PATH=$PATH:/opt/kotlinc/bin' >> ~/.bashrc && \
+## Kotlin 2.4.10 (needs the JDK installed above)
+RUN cd /tmp && \
+    wget -q https://github.com/JetBrains/kotlin/releases/download/v2.4.10/kotlin-compiler-2.4.10.zip && \
+    unzip -q kotlin-compiler-2.4.10.zip -d /opt/ && \
     ln -s /opt/kotlinc/bin/kotlin /usr/local/bin/kotlin && \
-    ln -s /opt/kotlinc/bin/kotlinc /usr/local/bin/kotlinc
+    ln -s /opt/kotlinc/bin/kotlinc /usr/local/bin/kotlinc && \
+    rm kotlin-compiler-2.4.10.zip
 
 ## Nim
 RUN curl https://nim-lang.org/choosenim/init.sh -sSf | sh -s -- -y && \
