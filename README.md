@@ -2,43 +2,33 @@
 
 _It's just a simple regex benchmark for different programming languages._
 
-Measures how long it takes to find and count non-overlapping occurrences with **default settings**.
-
 > "All benchmarks are wrong, but some are useful" ~ [Szilard](https://github.com/szilard) (cited from [benchm-ml](https://github.com/szilard/benchm-ml))
 
 We hope this benchmark can be helpful.
-Remember your choice should not only be about performance, but each language also has its engine and offers different features (like UTF support, backreferences, capturing groups ...).
+If you take this as a guidance on choosing a language: Remember your choice should not only be about performance, but each language also has its engine and offers different features (like UTF support, backreferences, capturing groups ...).
 
-## Input text
+# Results
 
-The [input text](benchmark/input-text.txt) is a concatenation of [Learn X in Y minutes](https://github.com/adambard/learnxinyminutes-docs) repository.
-
-> Feel free to open an issue for more/other text inputs.
-
-## Regex patterns
-
-- Email: ``[\w\.+-]+@[\w\.-]+\.[\w\.-]+``
-- URI: ``[\w]+://[^/\s?#]+[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?``
-- IPv4: ``(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])``
-
-The above regex patterns aren't the best nor the optimal. The focus is the benchmark, not the matching.
-
-The patterns are applied to the whole file.
-
-## Measure
-
-Measuring is done inside the programs to avoid including startup, reading and writing times on results.
-
-Elapsed time includes pattern compilation, find and count occurrences.
-
-## Results
-
+- [23 July 2026 (Latest)](./results/23_JULY_2026.md)
 - [01 April 2021](./results/01_APRIL_2021.md)
 
-### Latest Versions and notes
+## Summary of latest
 
-Base image: `ubuntu:24.04` (noble, amd64). Everything runs from a single Docker image
-whose entrypoint (`benchmark/monolithic-from-sources/run-benchmarks.php`, executed by PHP) builds and times each language.
+Language | Total(ms)
+--- |  ---:
+**1. Rust** | 15.53
+**2. C++ SRELL** | 24.82
+**3. C# .Net** | 57.69
+**4. Nim Regex** | 59.50
+**5. PHP** | 70.66
+**6. Nim** | 70.84
+**7. Julia** | 108.77
+**8. Crystal** | 151.15
+**9. Javascript Node 26** | 158.21
+
+## Latest Versions
+
+Base image: `ubuntu:24.04` (noble, amd64). Everything runs from a single Docker image whose entrypoint (`benchmark/monolithic-from-sources/run-benchmarks.php`, executed by PHP) builds and times each language.
 
 - **C**: gcc 14.4.0 & PCRE2 10.47 (both built from source; C is compiled with gcc 14)
 - **Crystal**: Crystal 1.21.0 (LLVM 22.1.0 bundled)
@@ -65,22 +55,52 @@ whose entrypoint (`benchmark/monolithic-from-sources/run-benchmarks.php`, execut
 
 PHP 8.5 is reused as the benchmark orchestrator runtime.
 
+# Methodology & Parameters
+
+Check each `results/` file for their specific methodology.
+They might differ in the exact execution. Other than that, we try to keep them comparable.
+
+## Input text
+
+The [input text](benchmark/input-text.txt) is a concatenation of [Learn X in Y minutes](https://github.com/adambard/learnxinyminutes-docs) repository.
+
+> Feel free to open an issue for more/other text inputs.
+
+## Regex patterns
+
+- Email: ``[\w\.+-]+@[\w\.-]+\.[\w\.-]+``
+- URI: ``[\w]+://[^/\s?#]+[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?``
+- IPv4: ``(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])``
+
+The above regex patterns aren't the best nor the optimal. The focus is the benchmark, not the matching.
+
+The patterns are applied to the whole file.
+
+## Measure
+
+Measuring is done inside the programs to avoid including startup, reading and writing times on results.
+
+Elapsed time includes pattern compilation, find and count occurrences.
+
+Usually, an average out of 10 runs is measured.
+
 # How to run
 
-The benchmark runs as a single Docker image. Build it, then run it with the repository mounted at `/var/regex`:
+We serve two ways of running the benchmark.
+One is a fully isolated docker container running all of them, being able to offer a fully equalised OS base.
+The other is hosting one container per language, reusing existing images for most of the languages (accompanied by some custom images), which is much faster but not as equalised on the OS-level, tho we try to keep it as similar as possible.
+They are independent and only hand-synced.
+
+## Option A (Fully isolated custom ubuntu image)
 
 ```sh
-git clone https://github.com/mariomka/regex-benchmark.git
-cd regex-benchmark
 docker build -t regex-benchmark benchmark/monolithic-from-sources
 docker run --rm -v $(pwd):/var/regex regex-benchmark
 ```
 
 > **Note:** the image builds GCC 14, GCC 16, PCRE2, Boost, Perl and Ruby from source, so the initial `docker build` can take a long time (potentially over an hour on a typical machine) and needs several GB of disk. Subsequent builds reuse the Docker layer cache.
 
-## Alternative: one image per language
-
-[`benchmark/from-images`](benchmark/from-images/) is a second, independent way to run the same benchmark: one official Docker image per language, pinned to an exact version tag, chained with docker-compose so the languages run one at a time.
+## Option B (One image per language)
 
 ```sh
 docker compose -f benchmark/from-images/docker-compose.yml up --build
@@ -100,9 +120,10 @@ There are only a few requirements:
 
 # Kudos
 
-- Heng Li's for his work on [Benchmark of Regex Libraries](http://lh3lh3.users.sourceforge.net/reb.shtml).
-- A "challenge" on [Madrid Devs](http://madriddevs.org/) group inspired me.
-- [Programming subreddit](https://www.reddit.com/r/programming/), helped me to improve the benchmark.
+- [mariomka and all contributors](https://github.com/mariomka/regex-benchmark) for their work on the benchmark
+- Heng Li's for his work on [Benchmark of Regex Libraries](http://lh3lh3.users.sourceforge.net/reb.shtml)
+- A "challenge" on [Madrid Devs](http://madriddevs.org/) group, who inspired mariomka for the original benchmark
+- [Programming subreddit](https://www.reddit.com/r/programming/), helped mariomka to improve the original benchmark
 
 # License
 
