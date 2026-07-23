@@ -16,14 +16,21 @@
 # so they run ONE AT A TIME (parallel execution would skew timings). The final
 # `aggregate` service reads every results file and prints the sorted table.
 #
+# SOURCE VARIANT: every service builds from /repo/src/${VARIANT:-default}/<lang>,
+# so `VARIANT` selects which src/<variant>/ tree to benchmark (default: `default`;
+# e.g. `optimized`). Results are kept apart per variant under ./results/<variant>/.
+#
 # Run:   docker compose -f benchmark/from-images/docker-compose.yml up --build
+# Run (optimized):
+#        VARIANT=optimized docker compose -f benchmark/from-images/docker-compose.yml up --build
 # =============================================================================
 
-# Shared mounts: repo root read-only at /repo (sources live in /repo/src/default,
-# the input text in /repo/benchmark), results writable.
+# Shared mounts: repo root read-only at /repo (sources live in
+# /repo/src/${VARIANT:-default}, the input text in /repo/benchmark), results
+# writable and kept per-variant at ./results/<variant>.
 x-mounts: &mounts
   - ../../:/repo:ro
-  - ./results:/results
+  - ./results/${VARIANT:-default}:/results
 
 services:
 
@@ -40,7 +47,7 @@ services:
       - -c
       - |
         mkdir -p /work && cd /work
-        gcc -O3 -DNDEBUG /repo/src/default/c/benchmark.c \
+        gcc -O3 -DNDEBUG /repo/src/${VARIANT:-default}/c/benchmark.c \
             -I/usr/local/include -L/usr/local/lib -lpcre2-8 -o /work/benchmark
         : > /results/c-pcre2.txt
         for i in $(seq 1 10); do
@@ -63,7 +70,7 @@ services:
       - -c
       - |
         mkdir -p /work && cd /work
-        g++ -std=c++11 -O3 /repo/src/default/cpp/benchmark.cpp -o /work/benchmark-stl
+        g++ -std=c++11 -O3 /repo/src/${VARIANT:-default}/cpp/benchmark.cpp -o /work/benchmark-stl
         : > /results/cpp-stl.txt
         for i in $(seq 1 10); do
           /work/benchmark-stl /repo/benchmark/input-text.txt >> /results/cpp-stl.txt
@@ -82,7 +89,7 @@ services:
       - -c
       - |
         mkdir -p /work && cd /work
-        g++ -std=c++11 -O3 /repo/src/default/cpp/benchmark.cpp -DUSE_BOOST \
+        g++ -std=c++11 -O3 /repo/src/${VARIANT:-default}/cpp/benchmark.cpp -DUSE_BOOST \
             -I/usr/local/include -L/usr/local/lib -lboost_regex -o /work/benchmark-boost
         : > /results/cpp-boost.txt
         for i in $(seq 1 10); do
@@ -102,7 +109,7 @@ services:
       - -c
       - |
         mkdir -p /work && cd /work
-        g++ -std=c++11 -O3 /repo/src/default/cpp/benchmark.cpp -DUSE_SRELL -o /work/benchmark-srell
+        g++ -std=c++11 -O3 /repo/src/${VARIANT:-default}/cpp/benchmark.cpp -DUSE_SRELL -o /work/benchmark-srell
         : > /results/cpp-srell.txt
         for i in $(seq 1 10); do
           /work/benchmark-srell /repo/benchmark/input-text.txt >> /results/cpp-srell.txt
@@ -126,7 +133,7 @@ services:
       - -c
       - |
         mkdir -p /work && cd /work
-        crystal build /repo/src/default/crystal/benchmark.cr --release -o /work/benchmark
+        crystal build /repo/src/${VARIANT:-default}/crystal/benchmark.cr --release -o /work/benchmark
         : > /results/crystal.txt
         for i in $(seq 1 10); do
           /work/benchmark /repo/benchmark/input-text.txt >> /results/crystal.txt
@@ -151,7 +158,7 @@ services:
       - pipefail
       - -c
       - |
-        mkdir -p /work && cp -r /repo/src/default/csharp /work/csharp
+        mkdir -p /work && cp -r /repo/src/${VARIANT:-default}/csharp /work/csharp
         dotnet build /work/csharp/benchmark.csproj -c Release -o /work/csharp/out >/dev/null
         : > /results/csharp.txt
         for i in $(seq 1 10); do
@@ -176,7 +183,7 @@ services:
       - |
         mkdir -p /work && cd /work
         source /root/dlang/dmd-2.112.0/activate
-        dmd -O -release -inline -of=/work/benchmark /repo/src/default/d/benchmark.d
+        dmd -O -release -inline -of=/work/benchmark /repo/src/${VARIANT:-default}/d/benchmark.d
         : > /results/d-dmd.txt
         for i in $(seq 1 10); do
           /work/benchmark /repo/benchmark/input-text.txt >> /results/d-dmd.txt
@@ -196,7 +203,7 @@ services:
       - |
         mkdir -p /work && cd /work
         source /root/dlang/ldc-1.42.0/activate
-        ldc2 -O3 -release -of=/work/benchmark-ldc /repo/src/default/d/benchmark.d
+        ldc2 -O3 -release -of=/work/benchmark-ldc /repo/src/${VARIANT:-default}/d/benchmark.d
         : > /results/d-ldc.txt
         for i in $(seq 1 10); do
           /work/benchmark-ldc /repo/benchmark/input-text.txt >> /results/d-ldc.txt
@@ -219,7 +226,7 @@ services:
       - -c
       - |
         mkdir -p /work && cd /work
-        dart compile exe /repo/src/default/dart/benchmark.dart -o /work/benchmark
+        dart compile exe /repo/src/${VARIANT:-default}/dart/benchmark.dart -o /work/benchmark
         : > /results/dart.txt
         for i in $(seq 1 10); do
           /work/benchmark /repo/benchmark/input-text.txt >> /results/dart.txt
@@ -242,7 +249,7 @@ services:
       - pipefail
       - -c
       - |
-        mkdir -p /work && cd /repo/src/default/go
+        mkdir -p /work && cd /repo/src/${VARIANT:-default}/go
         go build -ldflags "-s -w" -o /work/benchmark .
         : > /results/go.txt
         for i in $(seq 1 10); do
@@ -264,7 +271,7 @@ services:
       - -c
       - |
         mkdir -p /work/java
-        javac -d /work/java /repo/src/default/java/Benchmark.java
+        javac -d /work/java /repo/src/${VARIANT:-default}/java/Benchmark.java
         : > /results/java.txt
         for i in $(seq 1 10); do
           java -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC \
@@ -287,7 +294,7 @@ services:
       - |
         : > /results/javascript-node24.txt
         for i in $(seq 1 10); do
-          node /repo/src/default/javascript/benchmark.js /repo/benchmark/input-text.txt >> /results/javascript-node24.txt
+          node /repo/src/${VARIANT:-default}/javascript/benchmark.js /repo/benchmark/input-text.txt >> /results/javascript-node24.txt
         done
 
   javascript-node26:
@@ -304,7 +311,7 @@ services:
       - |
         : > /results/javascript-node26.txt
         for i in $(seq 1 10); do
-          node /repo/src/default/javascript/benchmark.js /repo/benchmark/input-text.txt >> /results/javascript-node26.txt
+          node /repo/src/${VARIANT:-default}/javascript/benchmark.js /repo/benchmark/input-text.txt >> /results/javascript-node26.txt
         done
 
   # ----------------------------------------------------------------- Julia ---
@@ -324,7 +331,7 @@ services:
       - |
         : > /results/julia.txt
         for i in $(seq 1 10); do
-          julia /repo/src/default/julia/benchmark.jl /repo/benchmark/input-text.txt >> /results/julia.txt
+          julia /repo/src/${VARIANT:-default}/julia/benchmark.jl /repo/benchmark/input-text.txt >> /results/julia.txt
         done
 
   # ---------------------------------------------------------------- Kotlin ---
@@ -343,7 +350,7 @@ services:
       - -c
       - |
         mkdir -p /work && cd /work
-        kotlinc /repo/src/default/kotlin/benchmark.kt -include-runtime -d /work/benchmark.jar
+        kotlinc /repo/src/${VARIANT:-default}/kotlin/benchmark.kt -include-runtime -d /work/benchmark.jar
         : > /results/kotlin.txt
         for i in $(seq 1 10); do
           kotlin /work/benchmark.jar /repo/benchmark/input-text.txt >> /results/kotlin.txt
@@ -367,7 +374,7 @@ services:
       - |
         mkdir -p /work && cd /work
         nim c -d:release --opt:speed --verbosity:0 --nimcache:/tmp/nimcache \
-            -o:/work/benchmark /repo/src/default/nim/benchmark.nim
+            -o:/work/benchmark /repo/src/${VARIANT:-default}/nim/benchmark.nim
         : > /results/nim.txt
         for i in $(seq 1 10); do
           /work/benchmark /repo/benchmark/input-text.txt >> /results/nim.txt
@@ -387,7 +394,7 @@ services:
       - |
         mkdir -p /work && cd /work
         nim c -d:release --opt:speed --verbosity:0 --nimcache:/tmp/nimcache-regex \
-            -o:/work/benchmark_regex /repo/src/default/nim/benchmark_regex.nim
+            -o:/work/benchmark_regex /repo/src/${VARIANT:-default}/nim/benchmark_regex.nim
         : > /results/nim-regex.txt
         for i in $(seq 1 10); do
           /work/benchmark_regex /repo/benchmark/input-text.txt >> /results/nim-regex.txt
@@ -408,7 +415,7 @@ services:
       - |
         : > /results/perl.txt
         for i in $(seq 1 10); do
-          perl /repo/src/default/perl/benchmark.pl /repo/benchmark/input-text.txt >> /results/perl.txt
+          perl /repo/src/${VARIANT:-default}/perl/benchmark.pl /repo/benchmark/input-text.txt >> /results/perl.txt
         done
 
   # ------------------------------------------------------------------- PHP ---
@@ -427,7 +434,7 @@ services:
       - |
         : > /results/php.txt
         for i in $(seq 1 10); do
-          php /repo/src/default/php/benchmark.php /repo/benchmark/input-text.txt >> /results/php.txt
+          php /repo/src/${VARIANT:-default}/php/benchmark.php /repo/benchmark/input-text.txt >> /results/php.txt
         done
 
   # ---------------------------------------------------------------- Python ---
@@ -446,7 +453,7 @@ services:
       - |
         : > /results/python.txt
         for i in $(seq 1 10); do
-          python3 /repo/src/default/python/benchmark.py /repo/benchmark/input-text.txt >> /results/python.txt
+          python3 /repo/src/${VARIANT:-default}/python/benchmark.py /repo/benchmark/input-text.txt >> /results/python.txt
         done
 
   pypy2:
@@ -463,7 +470,7 @@ services:
       - |
         : > /results/pypy2.txt
         for i in $(seq 1 10); do
-          pypy /repo/src/default/python/benchmark.py /repo/benchmark/input-text.txt >> /results/pypy2.txt
+          pypy /repo/src/${VARIANT:-default}/python/benchmark.py /repo/benchmark/input-text.txt >> /results/pypy2.txt
         done
 
   pypy3:
@@ -480,7 +487,7 @@ services:
       - |
         : > /results/pypy3.txt
         for i in $(seq 1 10); do
-          pypy3 /repo/src/default/python/benchmark.py /repo/benchmark/input-text.txt >> /results/pypy3.txt
+          pypy3 /repo/src/${VARIANT:-default}/python/benchmark.py /repo/benchmark/input-text.txt >> /results/pypy3.txt
         done
 
   # ------------------------------------------------------------------ Ruby ---
@@ -498,7 +505,7 @@ services:
       - |
         : > /results/ruby.txt
         for i in $(seq 1 10); do
-          ruby /repo/src/default/ruby/benchmark.rb /repo/benchmark/input-text.txt >> /results/ruby.txt
+          ruby /repo/src/${VARIANT:-default}/ruby/benchmark.rb /repo/benchmark/input-text.txt >> /results/ruby.txt
         done
 
   # ------------------------------------------------------------------ Rust ---
@@ -517,7 +524,7 @@ services:
       - pipefail
       - -c
       - |
-        mkdir -p /work && cp -r /repo/src/default/rust /work/rust
+        mkdir -p /work && cp -r /repo/src/${VARIANT:-default}/rust /work/rust
         cargo build --quiet --release \
             --manifest-path=/work/rust/Cargo.toml --target-dir=/tmp/target
         : > /results/rust.txt
@@ -534,6 +541,6 @@ services:
       rust:
         condition: service_completed_successfully
     volumes:
-      - ./results:/results:ro
+      - ./results/${VARIANT:-default}:/results:ro
       - ./aggregate.php:/aggregate.php:ro
     command: ["php", "/aggregate.php"]

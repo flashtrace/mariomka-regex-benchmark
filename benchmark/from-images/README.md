@@ -5,13 +5,13 @@ single monolithic image (`../monolithic-from-sources/Dockerfile` + `../monolithi
 
 Instead of installing every toolchain into one big Ubuntu image, this approach uses **one official Docker image per language, pinned to an exact version tag**, orchestrated with **docker-compose**. It reproduces the same measurement (find + count matches for 3 patterns, 10 runs each, timed in-process by the benchmark source itself) and prints an **equivalent sorted results table**, so the two approaches are directly comparable.
 
-The benchmark source under `../../src/default/c`, `../../src/default/cpp`, `../../src/default/rust`, ... is **mounted read-only** and unchanged; these images only orchestrate build + run + collect.
+The benchmark source under `../../src/<variant>/c`, `../../src/<variant>/cpp`, `../../src/<variant>/rust`, ... is **mounted read-only** and unchanged; these images only orchestrate build + run + collect. The `VARIANT` env var selects which `src/<variant>/` tree to run (default: `default`; see [Source variant](#source-variant)).
 
 ## How it works
 
 - `docker-compose.yml` defines one service per language (a few languages have two rows, e.g. Node 24/26, Nim/Nim Regex, the three C++ engines).
 - Every service:
-  - mounts the repo root read-only at `/repo` - sources at `/repo/src/default/<lang>`, the input at `/repo/benchmark/input-text.txt` - and a writable `./results` at `/results`;
+  - mounts the repo root read-only at `/repo` - sources at `/repo/src/${VARIANT:-default}/<lang>`, the input at `/repo/benchmark/input-text.txt` - and a writable `./results/<variant>` at `/results`;
   - builds the benchmark inside the container (artifacts go to `/work` or `/tmp` so the mounted source stays read-only);
   - runs it **10 times**, appending each run's `"<ms> - <count>"` lines to `results/<key>.txt` (3 lines per run = 30 lines per file).
 - Services are **chained** with `depends_on: service_completed_successfully` so they run **one at a time** - parallel execution would skew the timings.
@@ -38,7 +38,26 @@ Run (or re-run) a single language:
 docker compose -f benchmark/from-images/docker-compose.yml run --rm --no-deps rust
 ```
 
-Result files land in `benchmark/from-images/results/` (git-ignored).
+Result files land in `benchmark/from-images/results/<variant>/` (git-ignored).
+
+## Source variant
+
+Every service builds from `/repo/src/${VARIANT:-default}/<lang>`, so the `VARIANT`
+env var picks which `src/<variant>/` tree to benchmark (`default` when unset). It
+must be set for **every** command that touches a run - `up`, a single-service
+`run`, and the `aggregate` re-print - so they all resolve to the same
+`results/<variant>/` directory:
+
+```sh
+# Run the optimized variant (results in benchmark/from-images/results/optimized/):
+VARIANT=optimized docker compose -f benchmark/from-images/docker-compose.yml up --build
+
+# Re-print just the optimized table:
+VARIANT=optimized docker compose -f benchmark/from-images/docker-compose.yml run --rm --no-deps aggregate
+```
+
+The `default` and `optimized` tables live side by side under
+`benchmark/from-images/results/`, so they stay directly comparable.
 
 > **Note on the chain:** because services are chained for fair timing, a service that fails to build/run stops the ones after it. Re-run just that service (or comment it out) and continue; the aggregator prints whatever result files exist, so partial runs still produce a table.
 
