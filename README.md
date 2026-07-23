@@ -92,11 +92,21 @@ One is a fully isolated docker container running all of them, being able to offe
 The other is hosting one container per language, reusing existing images for most of the languages (accompanied by some custom images), which is much faster but not as equalised on the OS-level, tho we try to keep it as similar as possible.
 They are independent and only hand-synced.
 
+## Source variants
+
+Both runners build from a **source variant** - a `src/<variant>/` tree - selected with the `VARIANT` environment variable (default: `default`):
+
+- **`default`** ([`src/default/`](src/default)) - the reference implementations, using the regex engine's default settings.
+- **`optimized`** ([`src/optimized/`](src/optimized)) - the same benchmarks with per-language speedups (e.g. PCRE2 JIT for C, `RegexOptions.Compiled` for C#, `.unicode(false)` for Rust); identical to `default` for languages not yet optimized.
+
+`VARIANT` works the same way for **both** options below; leave it unset for `default`. More variants can be added simply by creating a new `src/<variant>/` tree.
+
 ## Option A (Fully isolated custom ubuntu image)
 
 ```sh
 docker build -t regex-benchmark benchmark/monolithic-from-sources
-docker run --rm -v $(pwd):/var/regex regex-benchmark
+docker run --rm -v $(pwd):/var/regex regex-benchmark                        # default
+docker run --rm -e VARIANT=optimized -v $(pwd):/var/regex regex-benchmark   # optimized
 ```
 
 > **Note:** the image builds GCC 14, GCC 16, PCRE2, Boost, Perl and Ruby from source, so the initial `docker build` can take a long time (potentially over an hour on a typical machine) and needs several GB of disk. Subsequent builds reuse the Docker layer cache.
@@ -104,9 +114,11 @@ docker run --rm -v $(pwd):/var/regex regex-benchmark
 ## Option B (One image per language)
 
 ```sh
-docker compose -f benchmark/from-images/docker-compose.yml up --build
+docker compose -f benchmark/from-images/docker-compose.yml up --build                   # default
+VARIANT=optimized docker compose -f benchmark/from-images/docker-compose.yml up --build  # optimized
 ```
 
+Result files are kept per variant under `benchmark/from-images/results/<variant>/`.
 See its [README](benchmark/from-images/README.md) for the per-language tags and the
 fairness caveats when comparing its table to the single-image one.
 
