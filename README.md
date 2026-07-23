@@ -12,7 +12,7 @@ If you take this as a guidance on choosing a language: Remember your choice shou
 - [23 July 2026 (Latest)](./results/23_JULY_2026.md)
 - [01 April 2021](./results/01_APRIL_2021.md)
 
-## Summary of latest
+## Summary of latest run
 
 Language | Total(ms)
 --- |  ---:
@@ -26,7 +26,7 @@ Language | Total(ms)
 **8. Crystal** | 151.15
 **9. Javascript Node 26** | 158.21
 
-## Latest Versions
+## Latest versions compared
 
 Base image: `ubuntu:24.04` (noble, amd64). Everything runs from a single Docker image whose entrypoint (`benchmark/monolithic-from-sources/run-benchmarks.php`, executed by PHP) builds and times each language.
 
@@ -58,7 +58,8 @@ PHP 8.5 is reused as the benchmark orchestrator runtime.
 # Methodology & Parameters
 
 Check each `results/` file for their specific methodology.
-They might differ in the exact execution. Other than that, we try to keep them comparable.
+They might differ in the exact execution.
+However, we try to keep them comparable.
 
 ## Input text
 
