@@ -1,7 +1,7 @@
 # Multi-image regex benchmark
 
 A **second, independent** way to run the regex benchmark, complementary to the
-single monolithic image (`../Dockerfile` + `../run-benchmarks.php`).
+single monolithic image (`../monolithic-from-sources/Dockerfile` + `../monolithic-from-sources/run-benchmarks.php`).
 
 Instead of installing every toolchain into one big Ubuntu image, this approach uses **one official Docker image per language, pinned to an exact version tag**, orchestrated with **docker-compose**. It reproduces the same measurement (find + count matches for 3 patterns, 10 runs each, timed in-process by the benchmark source itself) and prints an **equivalent sorted results table**, so the two approaches are directly comparable.
 
@@ -15,7 +15,7 @@ The benchmark source under `../../src/default/c`, `../../src/default/cpp`, `../.
   - builds the benchmark inside the container (artifacts go to `/work` or `/tmp` so the mounted source stays read-only);
   - runs it **10 times**, appending each run's `"<ms> - <count>"` lines to `results/<key>.txt` (3 lines per run = 30 lines per file).
 - Services are **chained** with `depends_on: service_completed_successfully` so they run **one at a time** - parallel execution would skew the timings.
-- The final `aggregate` service (`aggregate.php`, on `php:8.5-cli`) reads every `results/*.txt`, averages the 10 samples per pattern, sums to a total, sorts ascending, and prints the Markdown table. The averaging/sort/formatting is identical to [`../run-benchmarks.php`](../run-benchmarks.php) (`PATTERNS_COUNT=3`, `RUN_TIMES=10`, same `/^\d+\.\d+/m` line-parsing regex).
+- The final `aggregate` service (`aggregate.php`, on `php:8.5-cli`) reads every `results/*.txt`, averages the 10 samples per pattern, sums to a total, sorts ascending, and prints the Markdown table. The averaging/sort/formatting is identical to [`../monolithic-from-sources/run-benchmarks.php`](../monolithic-from-sources/run-benchmarks.php) (`PATTERNS_COUNT=3`, `RUN_TIMES=10`, same `/^\d+\.\d+/m` line-parsing regex).
 
 ## Run it
 

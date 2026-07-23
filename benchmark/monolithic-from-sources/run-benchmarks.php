@@ -1,7 +1,7 @@
 <?php
 
 // All paths below are relative to the repository root.
-chdir(dirname(__DIR__));
+chdir(dirname(__DIR__, 2));
 
 const PATTERNS_COUNT = 3;
 
