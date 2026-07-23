@@ -1,0 +1,3 @@
+# Ignore generated per-language result files, keep the directory tracked.
+*.txt
+!.gitignore
