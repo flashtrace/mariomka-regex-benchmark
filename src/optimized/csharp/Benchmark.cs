@@ -30,8 +30,9 @@ class Benchmark
     {
         Stopwatch stopwatch = Stopwatch.StartNew();
 
-        MatchCollection matches = Regex.Matches(data, pattern, RegexOptions.Compiled | RegexOptions.ECMAScript | RegexOptions.CultureInvariant);
-        int count = matches.Count;
+        // Regex.Count counts matches allocation-free (no MatchCollection, no Match per
+        // hit); default engine options keep the count identical to src/default.
+        int count = Regex.Count(data, pattern);
 
         stopwatch.Stop();
 
