@@ -50,7 +50,7 @@ RUN cd /tmp && \
     wget -q https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.gz && \
     tar -xf pcre2-10.47.tar.gz && \
     cd pcre2-10.47 && \
-    ./configure --prefix=/opt/pcre2 && \
+    ./configure --prefix=/opt/pcre2 --enable-jit && \
     make -j"$(nproc)" && \
     make install && \
     rm -rf /tmp/pcre2-10.47 /tmp/pcre2-10.47.tar.gz
