@@ -1,0 +1,31 @@
+# .gitattributes — control GitHub Linguist's "Languages" bar.
+#
+# Goal: the language breakdown reflects exactly the benchmark
+# implementations (one language per src/default/<lang>) and nothing else.
+
+# --- Benchmark implementations: force each language into the stats ---
+src/default/**/*.c     linguist-detectable
+src/default/**/*.cpp   linguist-detectable
+src/default/**/*.cr    linguist-detectable
+src/default/**/*.cs    linguist-detectable
+src/default/**/*.d     linguist-detectable linguist-language=D
+src/default/**/*.dart  linguist-detectable
+src/default/**/*.go    linguist-detectable
+src/default/**/*.java  linguist-detectable
+src/default/**/*.js    linguist-detectable
+src/default/**/*.jl    linguist-detectable
+src/default/**/*.kt    linguist-detectable
+src/default/**/*.nim   linguist-detectable
+src/default/**/*.pl    linguist-detectable linguist-language=Perl
+src/default/**/*.php   linguist-detectable
+src/default/**/*.py    linguist-detectable
+src/default/**/*.rb    linguist-detectable
+src/default/**/*.rs    linguist-detectable
+
+# --- Keep everything that is NOT an implementation out of the bar ---
+
+# Documentation
+*.md                   linguist-documentation
+
+# Benchmark harness, Docker images, results & input data (not comparison code)
+benchmark/**           linguist-vendored
