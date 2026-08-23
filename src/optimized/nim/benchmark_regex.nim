@@ -11,9 +11,13 @@ if paramCount() == 0:
 proc measure(data: string, pattern: string) =
   let time = cpuTime()
   let r_pattern = re(pattern)
-  let matches = data.findAll(r_pattern)
-  let count = len(matches)
-  let elapsed_time = cpuTime() - time 
+  # findAllBounds' iterator overload yields each match's bounds (a Slice[int])
+  # without building the seq the proc overload returns, and without materializing
+  # RegexMatch capture objects -- the lightest way to count. Same count.
+  var count = 0
+  for _ in data.findAllBounds(r_pattern):
+    count.inc
+  let elapsed_time = cpuTime() - time
   echo &"{elapsed_time * 1e3} - {count}"
 
 let data = readFile(paramStr(1))

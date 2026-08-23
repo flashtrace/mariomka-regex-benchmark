@@ -158,7 +158,7 @@ services:
       - pipefail
       - -c
       - |
-        mkdir -p /work && cp -r /repo/src/${VARIANT:-default}/csharp /work/csharp
+        rm -rf /work/csharp && mkdir -p /work && cp -r /repo/src/${VARIANT:-default}/csharp /work/csharp
         dotnet build /work/csharp/benchmark.csproj -c Release -o /work/csharp/out >/dev/null
         : > /results/csharp.txt
         for i in $(seq 1 10); do

@@ -8,7 +8,12 @@ end
 def measure(data, pattern)
   count = 0
   elapsed = Benchmark.measure {
-    count = data.scan(Regexp.compile(pattern)).size
+    # The block form of String#scan yields each match and returns self, so it
+    # never allocates the results Array that `scan(...).size` builds (one entry
+    # per match). Same non-overlapping match loop, same count. Ruby's \w is
+    # ASCII-only by default, matching src/default.
+    regex = Regexp.compile(pattern)
+    data.scan(regex) { count += 1 }
   }
 
   puts "#{elapsed.real * 1e3} - #{count}"

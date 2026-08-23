@@ -97,7 +97,7 @@ They are independent and only hand-synced.
 Both runners build from a **source variant** - a `src/<variant>/` tree - selected with the `VARIANT` environment variable (default: `default`):
 
 - **`default`** ([`src/default/`](src/default)) - the reference implementations, using the regex engine's default settings.
-- **`optimized`** ([`src/optimized/`](src/optimized)) - the same benchmarks with per-language speedups (e.g. PCRE2 JIT for C, `RegexOptions.Compiled` for C#, `.unicode(false)` for Rust); identical to `default` for languages not yet optimized.
+- **`optimized`** ([`src/optimized/`](src/optimized)) - the same benchmarks with per-language speedups that **keep the match counts identical** to `default`. Examples: PCRE2 JIT for C, a source-generated `[GeneratedRegex]` for C#, `.unicode(false)` plus an LTO release profile for Rust, ASCII byte-mode matching for Python/Julia, compile-time native codegen (`ctRegex!`) for D, and allocation-free counting for Go/Ruby/Crystal/Nim/PHP. Each optimized source file comments what it changed and why the count is preserved. Some languages are left identical to `default` because no count-preserving speedup measured faster on the JVM/engines tested (C++, Java, Kotlin, JavaScript, Dart, Perl).
 
 `VARIANT` works the same way for **both** options below; leave it unset for `default`. More variants can be added simply by creating a new `src/<variant>/` tree.
 

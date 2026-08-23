@@ -8,7 +8,11 @@ end
 def measure(data, pattern)
   count = 0
   elapsed = Benchmark.measure {
-    count = data.scan(pattern).size
+    # The block form of String#scan yields each MatchData and returns self, so
+    # it never builds the Array(Regex::MatchData) that `scan(...).size` does.
+    # Same count. (Crystal already JIT-compiles every PCRE2 regex by default,
+    # so there is no engine-level JIT toggle left to gain here.)
+    data.scan(pattern) { count += 1 }
   }
 
   puts "#{elapsed.real * 1e3} - #{count}"

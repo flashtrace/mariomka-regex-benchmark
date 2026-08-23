@@ -16,14 +16,18 @@ def measure(data, pattern):
 
     print(str(elapsed_time * 1e3) + ' - ' + str(len(matches)))
 
-with open(sys.argv[1]) as file:
+# Read as bytes and use byte patterns (rb'...'). On bytes, `re` treats \w/\s as
+# ASCII-only, skipping the Unicode property machinery the str engine runs per
+# character -- the same idea as Rust's `.unicode(false)`. The input is ASCII
+# where the patterns match, so the counts are identical to src/default.
+with open(sys.argv[1], 'rb') as file:
     data = file.read()
 
     # Email
-    measure(data, '[\w\.+-]+@[\w\.-]+\.[\w\.-]+')
+    measure(data, rb'[\w\.+-]+@[\w\.-]+\.[\w\.-]+')
 
     # URI
-    measure(data, '[\w]+://[^/\s?#]+[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?')
+    measure(data, rb'[\w]+://[^/\s?#]+[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?')
 
     # IP
-    measure(data, '(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])')
+    measure(data, rb'(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])')

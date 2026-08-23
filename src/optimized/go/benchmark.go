@@ -17,8 +17,21 @@ func measure(data string, pattern string) {
         log.Fatal(err)
     }
 
-    matches := r.FindAllString(data, -1)
-    count := len(matches)
+    // FindAllString materializes a []string with one entry per match (hundreds
+    // of thousands here), which is pure GC pressure when we only need the count.
+    // Loop with FindStringIndex over a re-sliced string (a cheap header, no
+    // copy) and just count. None of the three patterns can match empty, so
+    // advancing by loc[1] reproduces FindAllString's non-overlapping count
+    // exactly; they also use no ^/$/\b anchors, so re-slicing is safe.
+    count := 0
+    for pos := 0; pos <= len(data); {
+        loc := r.FindStringIndex(data[pos:])
+        if loc == nil {
+            break
+        }
+        count++
+        pos += loc[1]
+    }
 
     elapsed := time.Since(start)
 

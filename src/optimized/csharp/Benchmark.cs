@@ -3,8 +3,23 @@ using System.IO;
 using System.Text.RegularExpressions;
 using System.Diagnostics;
 
-class Benchmark
+partial class Benchmark
 {
+    // Source-generated regexes: the matching engine is emitted as C# at compile
+    // time (by the [GeneratedRegex] source generator), so there is no runtime
+    // pattern-compilation cost -- unlike RegexOptions.Compiled, which emits IL
+    // and JITs it on first use and is a net loss when each pattern is matched
+    // only once per process. Default options keep the count identical to
+    // src/default, and Regex.Count stays allocation-free (no MatchCollection).
+    [GeneratedRegex(@"[\w\.+-]+@[\w\.-]+\.[\w\.-]+")]
+    private static partial Regex Email();
+
+    [GeneratedRegex(@"[\w]+://[^/\s?#]+[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?")]
+    private static partial Regex Uri();
+
+    [GeneratedRegex(@"(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])")]
+    private static partial Regex Ip();
+
     static void Main(string[] args)
     {
         if (args.Length != 1)
@@ -17,22 +32,20 @@ class Benchmark
         string data = reader.ReadToEnd();
 
         // Email
-        Benchmark.Measure(data, @"[\w\.+-]+@[\w\.-]+\.[\w\.-]+");
+        Benchmark.Measure(data, Email());
 
         // URI
-        Benchmark.Measure(data, @"[\w]+://[^/\s?#]+[^\s?#]+(?:\?[^\s#]*)?(?:#[^\s]*)?");
+        Benchmark.Measure(data, Uri());
 
         // IP
-        Benchmark.Measure(data, @"(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])");
+        Benchmark.Measure(data, Ip());
     }
 
-    static void Measure(string data, string pattern)
+    static void Measure(string data, Regex regex)
     {
         Stopwatch stopwatch = Stopwatch.StartNew();
 
-        // Regex.Count counts matches allocation-free (no MatchCollection, no Match per
-        // hit); default engine options keep the count identical to src/default.
-        int count = Regex.Count(data, pattern);
+        int count = regex.Count(data);
 
         stopwatch.Stop();
 

@@ -1,5 +1,11 @@
 # D Regex Benchmark
 
+## Optimization
+
+Uses `ctRegex!`, which compiles each compile-time-literal pattern through CTFE
+into native machine code instead of std.regex's runtime bytecode interpreter.
+Same engine and semantics, so the counts are unchanged.
+
 ## How to build
 
 ```sh

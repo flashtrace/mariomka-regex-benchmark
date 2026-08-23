@@ -19,7 +19,12 @@ measure($data, '/(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9])\.){3}(?:25[0-5]|2[0-
 function measure($data, $pattern) {
     $startTime = microtime(true);
 
-    $count = preg_match_all($pattern, $data, $matches);
+    // Omitting the $matches argument makes preg_match_all skip building the
+    // result array entirely (in ext/pcre the array-population paths are all
+    // guarded by `if (subpats != NULL)`), while still returning the same full
+    // match count. PCRE2's JIT is on by default and \w is ASCII without the
+    // /u modifier, so this matches src/default exactly.
+    $count = preg_match_all($pattern, $data);
 
     $elapsed = (microtime(true) - $startTime) * 1e3;
 

@@ -10,9 +10,14 @@ if paramCount() == 0:
 proc measure(data:string, pattern:string) =
   let time = cpuTime()
   let r_pattern = re(pattern)
-  let matches: seq[string] = data.findAll(r_pattern)
-  let count = len(matches)
-  let elapsed_time = cpuTime() - time 
+  # The iterator overload of findAll yields each match instead of building the
+  # seq[string] that the proc overload returns, so counting allocates no result
+  # container. Same matches, same count. (stdlib re already passes {reStudy} by
+  # default, which JIT-compiles the pattern when PCRE has JIT support.)
+  var count = 0
+  for _ in data.findAll(r_pattern):
+    count.inc
+  let elapsed_time = cpuTime() - time
   echo &"{elapsed_time * 1e3} - {count}"
 
 let data = readFile(paramStr(1))
