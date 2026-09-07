@@ -1,0 +1,17 @@
+[package]
+name = "benchmark"
+version = "1.0.0"
+authors = ["Mario Juarez <mario@mjp.one>"]
+edition = "2018"
+
+[dependencies]
+regex = "1.13.1"
+
+# Whole-program optimization of the release binary that the benchmark runs.
+# `lto = "fat"` inlines across the `regex` crate boundary, `codegen-units = 1`
+# lets LLVM optimize the whole crate as one unit, and `panic = "abort"` drops
+# unwinding tables/landing pads. None of this changes match results.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"

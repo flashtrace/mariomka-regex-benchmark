@@ -7,55 +7,67 @@ const PATTERNS_COUNT = 3;
 
 const RUN_TIMES = 10;
 
-const BUILDS = [
-    'C PCRE2'      => '/opt/gcc-14/bin/gcc -O3 -DNDEBUG src/default/c/benchmark.c -I/opt/pcre2/include -L/opt/pcre2/lib -Wl,-rpath,/opt/pcre2/lib -lpcre2-8 -o src/default/c/bin/benchmark',
-    'Crystal'      => 'crystal build src/default/crystal/benchmark.cr --release -o src/default/crystal/bin/benchmark',
-    'C++ STL'      => '/opt/gcc-16/bin/g++ -std=c++11 -O3 src/default/cpp/benchmark.cpp -Wl,-rpath,/opt/gcc-16/lib64 -o src/default/cpp/bin/benchmark-stl',
-    'C++ Boost'    => '/opt/gcc-16/bin/g++ -std=c++11 -O3 src/default/cpp/benchmark.cpp -DUSE_BOOST -I/opt/boost/include -L/opt/boost/lib -Wl,-rpath,/opt/gcc-16/lib64 -Wl,-rpath,/opt/boost/lib -lboost_regex -o src/default/cpp/bin/benchmark-boost',
-    'C++ SRELL'    => '/opt/gcc-16/bin/g++ -std=c++11 -O3 src/default/cpp/benchmark.cpp -DUSE_SRELL -Wl,-rpath,/opt/gcc-16/lib64 -o src/default/cpp/bin/benchmark-srell',
-    'C# .Net Core' => 'dotnet build src/default/csharp/benchmark.csproj -c Release',
-    'D dmd'        => 'dmd -O -release -inline -of=src/default/d/bin/benchmark src/default/d/benchmark.d',
-    'D ldc'        => 'ldc2 -O3 -release -of=src/default/d/bin/benchmark-ldc src/default/d/benchmark.d',
-    'Dart Native'  => 'mkdir -p src/default/dart/bin && dart compile exe src/default/dart/benchmark.dart -o src/default/dart/bin/benchmark',
-    'Go'           => 'go build -C src/default/go -ldflags "-s -w" -o bin/benchmark .',
-    'Java'         => 'javac src/default/java/Benchmark.java',
-    'Kotlin'       => 'kotlinc src/default/kotlin/benchmark.kt -include-runtime -d src/default/kotlin/benchmark.jar',
-    'Nim'          => 'nim c -d:release --opt:speed --verbosity:0 -o:src/default/nim/bin/benchmark src/default/nim/benchmark.nim',
-    'Nim Regex'    => 'nim c -d:release --opt:speed --verbosity:0 -o:src/default/nim/bin/benchmark_regex src/default/nim/benchmark_regex.nim',
-    'Rust'         => 'cargo build --quiet --release --manifest-path=src/default/rust/Cargo.toml',
+// SOURCE VARIANT: which src/<variant>/ tree to build and run.
+// Override with the VARIANT env var, e.g. `VARIANT=optimized`. Defaults to `default`.
+$variant = getenv('VARIANT') ?: 'default';
+$src = 'src/' . $variant;
+
+if (!is_dir($src)) {
+    fwrite(STDERR, "Unknown variant '$variant': directory '$src/' does not exist." . PHP_EOL);
+    exit(1);
+}
+
+$builds = [
+    'C PCRE2'      => "/opt/gcc-14/bin/gcc -O3 -DNDEBUG $src/c/benchmark.c -I/opt/pcre2/include -L/opt/pcre2/lib -Wl,-rpath,/opt/pcre2/lib -lpcre2-8 -o $src/c/bin/benchmark",
+    'Crystal'      => "crystal build $src/crystal/benchmark.cr --release -o $src/crystal/bin/benchmark",
+    'C++ STL'      => "/opt/gcc-16/bin/g++ -std=c++11 -O3 $src/cpp/benchmark.cpp -Wl,-rpath,/opt/gcc-16/lib64 -o $src/cpp/bin/benchmark-stl",
+    'C++ Boost'    => "/opt/gcc-16/bin/g++ -std=c++11 -O3 $src/cpp/benchmark.cpp -DUSE_BOOST -I/opt/boost/include -L/opt/boost/lib -Wl,-rpath,/opt/gcc-16/lib64 -Wl,-rpath,/opt/boost/lib -lboost_regex -o $src/cpp/bin/benchmark-boost",
+    'C++ SRELL'    => "/opt/gcc-16/bin/g++ -std=c++11 -O3 $src/cpp/benchmark.cpp -DUSE_SRELL -Wl,-rpath,/opt/gcc-16/lib64 -o $src/cpp/bin/benchmark-srell",
+    'C# .Net Core' => "dotnet build $src/csharp/benchmark.csproj -c Release",
+    'D dmd'        => "dmd -O -release -inline -of=$src/d/bin/benchmark $src/d/benchmark.d",
+    'D ldc'        => "ldc2 -O3 -release -of=$src/d/bin/benchmark-ldc $src/d/benchmark.d",
+    'Dart Native'  => "mkdir -p $src/dart/bin && dart compile exe $src/dart/benchmark.dart -o $src/dart/bin/benchmark",
+    'Go'           => "go build -C $src/go -ldflags \"-s -w\" -o bin/benchmark .",
+    'Java'         => "javac $src/java/Benchmark.java",
+    'Kotlin'       => "kotlinc $src/kotlin/benchmark.kt -include-runtime -d $src/kotlin/benchmark.jar",
+    'Nim'          => "nim c -d:release --opt:speed --verbosity:0 -o:$src/nim/bin/benchmark $src/nim/benchmark.nim",
+    'Nim Regex'    => "nim c -d:release --opt:speed --verbosity:0 -o:$src/nim/bin/benchmark_regex $src/nim/benchmark_regex.nim",
+    'Rust'         => "cargo build --quiet --release --manifest-path=$src/rust/Cargo.toml",
 ];
 
-const COMMANDS = [
-    'C PCRE2'      => 'src/default/c/bin/benchmark',
-    'Crystal'      => 'src/default/crystal/bin/benchmark',
-    'C++ STL'      => 'src/default/cpp/bin/benchmark-stl',
-    'C++ Boost'    => 'src/default/cpp/bin/benchmark-boost',
-    'C++ SRELL'    => 'src/default/cpp/bin/benchmark-srell',
-    'C# .Net Core' => 'dotnet src/default/csharp/bin/Release/net10.0/benchmark.dll',
-    'D dmd'        => 'src/default/d/bin/benchmark',
-    'D ldc'        => 'src/default/d/bin/benchmark-ldc',
-    'Dart'         => 'dart src/default/dart/benchmark.dart',
-    'Dart Native'  => 'src/default/dart/bin/benchmark',
-    'Go'           => 'src/default/go/bin/benchmark',
-    'Java'         => 'java -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC -classpath src/default/java Benchmark',
-    'Javascript Node 24' => '/opt/node24/bin/node src/default/javascript/benchmark.js',
-    'Javascript Node 26' => '/opt/node26/bin/node src/default/javascript/benchmark.js',
-    'Julia'        => 'julia src/default/julia/benchmark.jl',
-    'Kotlin'       => 'kotlin src/default/kotlin/benchmark.jar',
-    'Nim'          => 'src/default/nim/bin/benchmark',
-    'Nim Regex'    => 'src/default/nim/bin/benchmark_regex',
-    'Perl'         => 'perl src/default/perl/benchmark.pl',
-    'PHP'          => 'php src/default/php/benchmark.php',
-    'Python 3'     => 'python3.14 src/default/python/benchmark.py',
-    'Python PyPy2' => 'pypy2 src/default/python/benchmark.py',
-    'Python PyPy3' => 'pypy3 src/default/python/benchmark.py',
-    'Ruby'         => 'ruby src/default/ruby/benchmark.rb',
-    'Rust'         => 'src/default/rust/target/release/benchmark',
+$commands = [
+    'C PCRE2'      => "$src/c/bin/benchmark",
+    'Crystal'      => "$src/crystal/bin/benchmark",
+    'C++ STL'      => "$src/cpp/bin/benchmark-stl",
+    'C++ Boost'    => "$src/cpp/bin/benchmark-boost",
+    'C++ SRELL'    => "$src/cpp/bin/benchmark-srell",
+    'C# .Net Core' => "dotnet $src/csharp/bin/Release/net10.0/benchmark.dll",
+    'D dmd'        => "$src/d/bin/benchmark",
+    'D ldc'        => "$src/d/bin/benchmark-ldc",
+    'Dart'         => "dart $src/dart/benchmark.dart",
+    'Dart Native'  => "$src/dart/bin/benchmark",
+    'Go'           => "$src/go/bin/benchmark",
+    'Java'         => "java -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC -classpath $src/java Benchmark",
+    'Javascript Node 24' => "/opt/node24/bin/node $src/javascript/benchmark.js",
+    'Javascript Node 26' => "/opt/node26/bin/node $src/javascript/benchmark.js",
+    'Julia'        => "julia $src/julia/benchmark.jl",
+    'Kotlin'       => "kotlin $src/kotlin/benchmark.jar",
+    'Nim'          => "$src/nim/bin/benchmark",
+    'Nim Regex'    => "$src/nim/bin/benchmark_regex",
+    'Perl'         => "perl $src/perl/benchmark.pl",
+    'PHP'          => "php $src/php/benchmark.php",
+    'Python 3'     => "python3.14 $src/python/benchmark.py",
+    'Python PyPy2' => "pypy2 $src/python/benchmark.py",
+    'Python PyPy3' => "pypy3 $src/python/benchmark.py",
+    'Ruby'         => "ruby $src/ruby/benchmark.rb",
+    'Rust'         => "$src/rust/target/release/benchmark",
 ];
 
-echo '- Build' . PHP_EOL;
+echo '- Variant: ' . $variant . ' (' . $src . ')' . PHP_EOL;
 
-foreach (BUILDS as $language => $buildCmd) {
+echo PHP_EOL . '- Build' . PHP_EOL;
+
+foreach ($builds as $language => $buildCmd) {
     shell_exec($buildCmd);
 
     echo $language . ' built.' . PHP_EOL;
@@ -65,7 +77,7 @@ echo PHP_EOL . '- Run' . PHP_EOL;
 
 $results = [];
 
-foreach (COMMANDS as $language => $command) {
+foreach ($commands as $language => $command) {
     echo $language . ' running.';
 
     $currentResults = [];
